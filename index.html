@@ -35,7 +35,8 @@
 <section id="sum" class="scr"><h2>Monster Summon stats</h2><div id="cards"></div><button class="back">Back</button></section>
 <section id="merge" class="scr"><h2>Merge monsters</h2><div class="card" id="mres"></div><button id="mall" class="go" style="width:100%;margin-bottom:8px">Merge all</button><div id="mcards"></div><button class="back">Back</button></section>
 <section id="fac" class="scr"><h2>Dungeon facilities</h2><div class="fz"></div><div class="pill" id="fgem" style="display:inline-block;margin-bottom:8px"></div><p class="dim">Build up your dungeon with gems. Facilities boost every run.</p><div id="fcards"></div><button class="back">Back</button></section>
-<section id="lords" class="scr"><h2>Dungeon Lords</h2><p class="dim">A lord's passive helps every guard. After you switch lords you must wait 6 hours to switch again. Lords can't be switched during a run.</p><div id="lcards"></div><button class="back">Back</button></section>
+<section id="pick" class="scr"><h2>Choose your Dungeon Lord</h2><p class="dim">Your lord is permanent. Choose wisely.</p><div id="pcards"></div></section>
+<section id="lords" class="scr"><h2>Your Dungeon Lord</h2><p class="dim">Your lord is permanent and their passive helps every guard.</p><div id="lcards"></div><button class="back">Back</button></section>
 <section id="reg" class="scr"><h2>Dungeon Registry</h2><div class="card"><span class="dim">Registered dungeon</span><div class="dn" id="rname"></div><div class="dim" id="rdate"></div></div>
 <div class="card"><label for="dnIn">Dungeon name</label><input id="dnIn" maxlength="20" autocomplete="off" spellcheck="false" placeholder="e.g. Shadowfang Keep"><div class="dim" id="dnCount">0/20</div><div id="dnErr" role="alert" style="min-height:18px;font-size:12px"></div><div class="row"><button id="bReg" class="go">Register Dungeon</button></div></div><button class="back">Back</button></section>
 <section id="gacha" class="scr"><h2>Monster Summon</h2><div class="pill" id="gm" style="display:inline-block"></div>
@@ -67,13 +68,16 @@
 <!-- Game code, loaded in this order (see README.md) -->
 <script src="core.js"></script>
 <script src="monsters.js"></script>
+<script src="abilities.js"></script>
 <script src="lords.js"></script>
+<script src="dimensions.js"></script>
 <script src="floors.js"></script>
 <script src="heroes.js"></script>
 <script src="game.js"></script>
 <script src="art.js"></script>
 <script src="draw.js"></script>
 <script src="ui.js"></script>
+<script src="start.js"></script>
 <script src="auto.js"></script>
 <script src="home.js"></script>
 <script src="main.js"></script>
