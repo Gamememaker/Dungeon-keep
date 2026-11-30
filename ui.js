@@ -9,7 +9,7 @@ function waveDone(rg,ge,nu){banner('Wave cleared','+'+rg+' gold &nbsp;·&nbsp; +
 function syncUnlocks(){const nu=[];T.forEach(t=>{if(!G.unlocked[t.n]&&G.best>=t.unlock){G.unlocked[t.n]=1;nu.push(t.n)}});return nu}
 const ROLE=['Melee','Ranged','Tank','Magic'];
 const nextStar=i=>starOf(i);
-function buildShop(){$('types').innerHTML=T.map((t,i)=>'<button class="sc" data-i="'+i+'"><span class="cnt"></span><span class="art">'+(i?(MINI[i]?'<img alt="" src="'+MINI[i].src+'">':'<span style="font-size:26px">'+t.e+'</span>'):'<i class="gart"></i>')+'</span><b>'+t.n+'</b><span class="st"></span><span class="meta"><em>'+ROLE[i]+'</em><u>🪙'+t.cost+'</u></span><span class="lk">🔒<small>Wave '+t.unlock+'</small></span></button>').join('');
+function buildShop(){$('types').innerHTML=T.map((t,i)=>'<button class="sc" data-i="'+i+'"'+(hid(i)?' style="display:none"':'')+'><span class="cnt"></span><span class="art">'+(i?(MINI[i]?'<img alt="" src="'+MINI[i].src+'">':'<span style="font-size:26px">'+t.e+'</span>'):'<i class="gart"></i>')+'</span><b>'+t.n+'</b><span class="st"></span><span class="meta"><em>'+ROLE[i]+'</em><u>🪙'+t.cost+'</u></span><span class="lk">🔒<small>Wave '+t.unlock+'</small></span></button>').join('');
 document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!run(i)){note='Monster Summon: '+T[i].n+' unlocks when you reach wave '+T[i].unlock+' in this run.';sel=null;ui();return}pick=i;sel=null;note='';ui()})}
 function updShop(){const pl=placed(),used=pl.reduce((a,b)=>a+b,0);document.querySelectorAll('.sc').forEach((b,i)=>{const lk=!run(i),ns=nextStar(i);b.classList.toggle('on',i==pick);b.classList.toggle('lk',lk);b.classList.toggle('poor',!lk&&s.gold<T[i].cost);b.querySelector('.st').textContent=ns?stars(ns):'—';})}
 function info(){const m=sel&&s.slots[sel.f][sel.i],el=$('info');
@@ -36,15 +36,13 @@ $('go').onclick=()=>{if(s.over){init();ui();return}if(!s.active){startWave();ban
 $('spd').onclick=()=>{speed=speed%3+1;ui()};
 $('auto').onclick=()=>{G.auto=!G.auto;save();aT=aR=aO=0;ui()};
 $('dig').onclick=()=>{const c=digCost();if(s.floors<MAXF&&s.gold>=c){s.gold-=c;s.floors++;vf=s.floors-1;sel=null;ui()}};
-$('sk').onclick=()=>{if(s.over||s.skillCd>0)return;const K=lord().sk||{};for(const h of s.heroes){if(Math.min(h.f,s.floors-1)!=vf)continue;hurt(h,(K.base||40)+s.wave*(K.perWave||6));if(K.slow)h.slow=K.slow}s.skillCd=K.cd||25;s.flash=.4;s.cast=.6};
+$('sk').onclick=()=>{if(s.over||s.skillCd>0)return;const K=lord().sk||{};for(const h of s.heroes){if(Math.min(h.f,s.floors-1)!=vf)continue;hurt(h,(K.base||40)+s.wave*(K.perWave||6));if(K.slow)h.slow=K.slow}if(K.heal)for(const r of s.slots)for(const m of r)if(m&&m.hp>0)m.hp=Math.min(m.max,m.hp+m.max*K.heal);s.skillCd=K.cd||25;s.flash=.4;s.cast=.6};
 /* ---------- screens ---------- */
 function show(id){cur=id;document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id));
 if(id=='home')paintHome();homeFx(id=='home');
 if(id=='sum')sumUI();if(id=='merge')mergeUI();if(id=='fac')facUI();
 if(id=='lords')lordsUI();if(id=='gacha')gachaUI();if(id=='game'){syncUnlocks();buildShop();for(const k in prev)prev[k]=null;ui()}}
-function lordsUI(){const wait=Math.max(0,G.lordAt+216e5-Date.now());$('lcards').innerHTML=LORDS.map(l=>{const on=l.id==G.lord,lock=G.best<l.unlock,bl=!on&&(lock||wait>0||s.active);
-return`<div class="card"><b>${l.n}</b> · ${l.spec}${on?' ✅':''}<br>Passive: ${l.pas}<br>Skill: ${l.skill} — ${l.sd}<br><span class="dim">Ex-guard: ${l.ex}</span><br><button data-l="${l.id}" ${on||bl?'disabled':''} style="margin-top:6px;width:100%">${on?'Current lord':lock?'🔒 Reach wave '+l.unlock:s.active?'In a run':wait>0?'Wait '+fmt(wait):'Choose'}</button></div>`}).join('');
-document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{G.lord=b.dataset.l;G.lordAt=Date.now();save();lordsUI()})}
+function lordsUI(){$('lcards').innerHTML=lordCard(lord())}
 const pullsOf=i=>i==0?G.owned:(G.pulls[T[i].n]||[]);
 const unlockedIdx=()=>T.map((_,i)=>i).filter(open);
 function gachaUI(){const u=unlockedIdx();
@@ -75,8 +73,8 @@ return`<div class="card"><div class="mon">${sp}<div><b>${t.e} ${t.n}</b> <span c
 const FAC=[{k:'forge',e:'⚒️',n:'Goblin Forge',d:'+6% damage to all guards per level'},{k:'infirm',e:'🏥',n:'Infirmary',d:'+8% health to all guards per level'},{k:'treas',e:'💰',n:'Treasury',d:'+6% gold from kills and +10 starting gold per level'},{k:'tower',e:'🗼',n:'Watchtower',d:'+1 starting life per level'},{k:'altar',e:'🔮',n:'Summoning Altar',d:'+3 gems per cleared wave per level'}],FC=[100,180,300,480,720];
 function facUI(){$('fgem').textContent='💎 '+G.gems;$('fcards').innerHTML=FAC.map(f=>{const lv=F(f.k),c=FC[lv];return`<div class="card"><b>${f.e} ${f.n}</b> · Lv ${lv}/5<br>${[0,1,2,3,4].map(i=>'<i class="pip'+(i<lv?' on':'')+'"></i>').join('')}<br>${f.d}<br><button data-f="${f.k}" style="margin-top:6px;width:100%" ${lv>=5||G.gems<c?'disabled':''}>${lv>=5?'Max level':'Upgrade · '+c+' 💎'}</button></div>`}).join('');
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f,c=FC[F(k)];if(F(k)<5&&G.gems>=c){G.gems-=c;G.fac[k]++;save();facUI()}})}
-function sumUI(){sumUI0();const essEl=document.createElement('div');essEl.className='pill';essEl.style.marginBottom='8px';essEl.textContent='✦ Essence: '+(G.ess||0);$('cards').prepend(essEl);document.querySelectorAll('#cards .card').forEach((c,i)=>{if(i>=T.length||!open(i))return;const lv=levelOf(i),st=starOf(i),cost=lv>=100?0:Math.floor(8*Math.pow(1.065,lv-1));const n=document.createElement('div'),b=document.createElement('button');n.className='dim';n.textContent=abilityText(i,st)+' · Permanent Level '+lv+'/100 (+'+(Math.round((lvMul(lv)-1)*100))+'% HP/DMG)';b.style.cssText='margin-top:6px;width:100%';b.disabled=lv>=100||(G.ess||0)<cost;b.textContent=lv>=100?'Max Level 100':'Level Up → '+(lv+1)+' · '+cost+' ✦';b.onclick=()=>{if((G.ess||0)>=cost&&lv<100){G.ess-=cost;G.levels[T[i].n]=lv+1;save();sumUI()}};c.append(n,b)})}
+function sumUI(){sumUI0();const essEl=document.createElement('div');essEl.className='pill';essEl.style.marginBottom='8px';essEl.textContent='✦ Essence: '+(G.ess||0);$('cards').prepend(essEl);document.querySelectorAll('#cards .card').forEach((c,i)=>{if(i<T.length&&hid(i)){c.style.display='none';return}if(i>=T.length||!open(i))return;const lv=levelOf(i),st=starOf(i),cost=lv>=100?0:Math.floor(8*Math.pow(1.065,lv-1));const n=document.createElement('div'),b=document.createElement('button');n.className='dim';n.textContent=abilityText(i,st)+' · Permanent Level '+lv+'/100 (+'+(Math.round((lvMul(lv)-1)*100))+'% HP/DMG)';b.style.cssText='margin-top:6px;width:100%';b.disabled=lv>=100||(G.ess||0)<cost;b.textContent=lv>=100?'Max Level 100':'Level Up → '+(lv+1)+' · '+cost+' ✦';b.onclick=()=>{if((G.ess||0)>=cost&&lv<100){G.ess-=cost;G.levels[T[i].n]=lv+1;save();sumUI()}};c.append(n,b)})}
 let lastSk='',lastWp='';
 function hudTick(){const sk=$('sk'),cd=s.skillCd,t=cd>0?Math.ceil(cd)+'s':'Ready';if(t!=lastSk){lastSk=t;$('skc').textContent=t;sk.classList.toggle('rdy',cd<=0)}sk.style.setProperty('--cd',(cd/25*100).toFixed(1)+'%');sk.disabled=cd>0||s.over;
 const done=s.active?s.total-s.queue-s.heroes.length:0,txt=s.over?'The keep has fallen':s.active?'Wave '+s.wave+' · '+done+'/'+s.total+' heroes':'Wave '+s.wave+' · ready';if(txt!=lastWp){lastWp=txt;$('wpt').textContent=txt}$('wpf').style.width=(s.active?done/s.total*100:0)+'%'}
-  
+                                                                
