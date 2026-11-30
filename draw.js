@@ -11,8 +11,8 @@ glow(x,y+3,rx+10,col,on?.6:m?.2:.3+.08*Math.sin(tm*2+i));X.save();X.translate(x,
 X.lineWidth=on?2.2:1.4;X.strokeStyle=on?'#ffd36a':'rgba('+col+','+(m?.55:.9)+')';if(!m){X.setLineDash([4,3]);X.lineDashOffset=-tm*8}X.stroke();X.setLineDash([]);
 X.beginPath();X.ellipse(0,0,rx-4,ry-1.8,0,0,7);X.strokeStyle='rgba('+col+',.35)';X.lineWidth=.8;X.stroke();
 if(!m){X.fillStyle='rgba('+col+','+(.7+.25*Math.sin(tm*3+i))+')';X.font='bold 10px sans-serif';X.textAlign='center';X.fillText('+',0,3.5)}X.restore()}
-function drawLord(tm){if(!ok(LD))return;const h=86,w=h*187/180,ev=vf%2==0,x=ev?314:46,act=s.flash>0||s.heroes.some(q=>hpos(q).f==vf),fi=act?Math.floor(tm*7)%6:0;
-glow(x,200,52,'150,60,255',.25);X.save();X.translate(x,238);if(!ev)X.scale(-1,1);X.drawImage(LD,fi*187,0,187,180,-w/2,-h,w,h);X.restore();
+function drawLord(tm){const A=lordArt(lord());if(!ok(A.im))return;const h=A.h,w=h*A.fw/A.fh,ev=vf%2==0,x=ev?314:46,act=s.flash>0||s.heroes.some(q=>hpos(q).f==vf),fi=act?Math.floor(tm*7)%A.frames:0;
+glow(x,200,52,'150,60,255',.25);X.save();X.translate(x,238);if(!ev)X.scale(-1,1);X.drawImage(A.im,fi*A.fw,0,A.fw,A.fh,-w/2,-h,w,h);X.restore();
 X.fillStyle='#ffd98a';X.font='12px "Pirata One",serif';X.textAlign='center';X.shadowColor='#000';X.shadowBlur=4;X.fillText(lord().n,x,256);X.shadowBlur=0}
 function lighter(fn,a){X.globalCompositeOperation='lighter';X.globalAlpha=a;fn();X.globalAlpha=1;X.globalCompositeOperation='source-over'}
 function drawMinion(m,tm,on){const x=m.x,y=m.y,i=m.i,d=m.dir||1,ps=m.st=='attack'?Math.min(1,m.at/m.dur):0,dd=m.st=='dead'?Math.min(1,m.deadT/.55):0,age=Math.min(1,(tm-(m.born||0))/.45),e=1-Math.pow(1-age,3),go=m.st=='move'||ps>0;let top=30;
@@ -36,7 +36,7 @@ const one=()=>{if(SS){if(ok(SS.im)){const k=h.st=='move'?4+Math.floor(tm*10+h.d*
 if(h.st!='dead'&&(h.hp<h.max||ps>0))hbar(h.x,h.y-hh+4,h.hp/h.max,28)}
 let sumfx=[];
 function draw(tm){X.setTransform(2,0,0,2,0,0);X.fillStyle='#0c0a10';X.fillRect(0,0,360,270);
-if(ok(BG))X.drawImage(BG,134,0,811,608,0,0,360,270);
+const B=bgFor(vf);if(B&&ok(B._im)){const im=B._im,n=B.frames||1,fw=B.fw||im.naturalWidth/n,fh=B.fh||im.naturalHeight,fi=Math.floor(tm*(B.fps||8))%n,sw=fw/fh>4/3?fh*4/3:fw,sh=fw/fh>4/3?fh:fw*3/4;X.drawImage(im,fi*fw+(fw-sw)/2,fh-sh,sw,sh,0,0,360,270)}else if(ok(BG))X.drawImage(BG,134,0,811,608,0,0,360,270);
 const fg=X.createLinearGradient(0,196,0,270);fg.addColorStop(0,'rgba(120,70,200,.10)');fg.addColorStop(1,'rgba(0,0,0,.4)');X.fillStyle=fg;X.fillRect(0,196,360,74);
 torch(12,tm);torch(348,tm);
 const fin=vf==s.floors-1;arch(vf%2?330:30,'#8a6bd8');if(fin)drawLord(tm);else arch(vf%2?30:330,'#e8803a');
