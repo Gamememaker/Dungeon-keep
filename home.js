@@ -12,7 +12,7 @@ $('bDn').onclick=()=>{$('dnIn').value=G.dungeon?G.dungeon.name:'';$('dnCount').t
 
 const RANKS=[[1,'Squire'],[5,'Warden'],[10,'Captain'],[15,'Overseer'],[25,'Archlord']];
 function paintHome(){let r=RANKS[0][1];for(const a of RANKS)if(G.best>=a[0])r=a[1];
-$('hWave').textContent=G.best;$('hGem').textContent=G.gems;$('hEss').textContent=G.ess||0;$('hLord').textContent=lord().n;$('hRank').textContent=r}
+$('hGold').textContent=G.gold;$('hGem').textContent=G.gems;$('hEss').textContent=G.ess||0;$('hLord').textContent=lord().n;$('hRank').textContent=r}
 function buildGate(){
 const cx=180,cy=152,ro=150,ri=112;let v='',b='',pl='',ru='',bands='',riv='';
 for(let k=0;k<=12;k++){const a=Math.PI+k*Math.PI/12,c=Math.cos(a),s=Math.sin(a);v+='M'+(cx+ri*c).toFixed(1)+' '+(cy+ri*s).toFixed(1)+'L'+(cx+ro*c).toFixed(1)+' '+(cy+ro*s).toFixed(1)}
