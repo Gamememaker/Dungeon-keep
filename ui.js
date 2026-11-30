@@ -36,19 +36,20 @@ $('auto').onclick=()=>{G.auto=!G.auto;save();aT=aR=aO=0;ui()};
 $('dig').onclick=()=>{const c=digCost();if(s.floors<MAXF&&s.gold>=c){s.gold-=c;s.floors++;vf=s.floors-1;sel=null;ui()}};
 $('sk').onclick=()=>{if(s.over||s.skillCd>0)return;const K=lord().sk||{};for(const h of s.heroes){if(Math.min(h.f,s.floors-1)!=vf)continue;hurt(h,(K.base||40)+s.wave*(K.perWave||6));if(K.slow)h.slow=K.slow}if(K.heal)for(const r of s.slots)for(const m of r)if(m&&m.hp>0)m.hp=Math.min(m.max,m.hp+m.max*K.heal);s.skillCd=K.cd||25;s.flash=.4;s.cast=.6};
 /* ---------- screens ---------- */
-function show(id){cur=id;document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id));
+/* Floating Back button: always on screen (no scrolling to the bottom). Hidden on home and on the first lord pick. */
+function navBackSync(){const b=document.getElementById('navBack');if(!b)return;b.hidden=(cur=='home'||cur=='pick');b.classList.toggle('mini',cur=='game')}
+{const b=document.getElementById('navBack');if(b)b.onclick=()=>{if(cur=='altar')$('alBack').click();else show('home')}}
+function show(id){cur=id;navBackSync();window.scrollTo(0,0);document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id));
 if(id=='home')paintHome();homeFx(id=='home');
 if(id=='sum')sumUI();if(id=='fac')facUI();
 if(id=='lords')lordsUI();if(id=='portals')portalsUI();if(id=='pick')paintPick();if(id=='game'){syncUnlocks();buildShop();for(const k in prev)prev[k]=null;ui()}}
 $('bGate').onclick=()=>{if(!s||s.over)init();show('game')};
-$('bLord').onclick=()=>show('lords');$('bSum').onclick=()=>show('sum');$('bPortal').onclick=()=>show('portals');$('bFac').onclick=()=>show('fac');$('bCamp').onclick=()=>show('fac');
+$('bLord').onclick=()=>show('lords');$('bSum').onclick=()=>show('sum');$('bPortal').onclick=()=>show('portals');$('bFac').onclick=()=>{facSel=null;show('fac')};$('bCamp').onclick=()=>{facSel='camp';show('fac')};
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
 const R_=document.documentElement.style;R_.setProperty('--gob','url('+GB.src+')');R_.setProperty('--bgi','url('+BG.src+')');
 const lm=()=>G.lord=='overlord'?1.15:1,dm=()=>lm()*(1+.06*F('forge')),hm=()=>(G.lord=='necro'?1.25:1)*(1+.08*F('infirm'));
 const FAC=[{k:'forge',e:'⚒️',n:'Goblin Forge',d:'+6% damage to all guards per level'},{k:'infirm',e:'🏥',n:'Infirmary',d:'+8% health to all guards per level'},{k:'treas',e:'💰',n:'Treasury',d:'+6% gold from kills per level'},{k:'tower',e:'🗼',n:'Watchtower',d:'+1 starting life per level'},{k:'altar',e:'🔮',n:'Summoning Altar',d:'+3 gems per cleared wave per level'}],FC=[100,180,300,480,720];
-function facUI0(){$('fgem').textContent='💎 '+G.gems;$('fcards').innerHTML=FAC.map(f=>{const lv=F(f.k),c=FC[lv];return`<div class="card"><b>${f.e} ${f.n}</b> · Lv ${lv}/5<br>${[0,1,2,3,4].map(i=>'<i class="pip'+(i<lv?' on':'')+'"></i>').join('')}<br>${f.d}<br><button data-f="${f.k}" style="margin-top:6px;width:100%" ${lv>=5||G.gems<c?'disabled':''}>${lv>=5?'Max level':'Upgrade · '+c+' 💎'}</button></div>`}).join('');
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f,c=FC[F(k)];if(F(k)<5&&G.gems>=c){G.gems-=c;G.fac[k]++;save();facUI()}})}
-function facUI(){facUI0();$('fcards').insertAdjacentHTML('afterbegin',campCardHTML());bindCamp()}
+
 function sumUI(){let h='<div class="pill">✦ Essence '+(G.ess||0)+' · ⛺ Camp '+campUsed()+'/'+campMax()+'</div>';
 for(const d in DIMS){h+='<h3 style="margin:10px 0 4px;color:'+DIMS[d].c1+'">'+DIMS[d].e+' '+DIMS[d].n+'</h3>';
 T.forEach((t,i)=>{if(t.dim!=d)return;const lv=levelOf(i),n=owned(i),cost=lv>=100?0:Math.floor(8*Math.pow(1.065,lv-1));
@@ -58,4 +59,4 @@ let lastSk='',lastWp='';
 function hudTick(){const sk=$('sk'),cd=s.skillCd,t=cd>0?Math.ceil(cd)+'s':'Ready';if(t!=lastSk){lastSk=t;$('skc').textContent=t;sk.classList.toggle('rdy',cd<=0)}sk.style.setProperty('--cd',(cd/25*100).toFixed(1)+'%');sk.disabled=cd>0||s.over;
 const done=s.active?s.total-s.queue-s.heroes.length:0,txt=s.over?'The keep has fallen':s.active?'Wave '+s.wave+' · '+done+'/'+s.total+' heroes':'Wave '+s.wave+' · ready';if(txt!=lastWp){lastWp=txt;$('wpt').textContent=txt}$('wpf').style.width=(s.active?done/s.total*100:0)+'%'}
 
-                                                                
+
