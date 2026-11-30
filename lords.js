@@ -1,20 +1,24 @@
-
-/* DUNGEON LORDS (the player's class). To add a lord, copy a line, change it, and keep the commas between lines.
- *   id = unique short name      n = display name      unlock = best wave needed
- *   spec / pas / skill / sd / ex = text shown in the menus
- *   dmg = guard damage multiplier (1.15 = +15%)       hp = guard health multiplier (1.25 = +25%)
- *   sk = skill effect: base + perWave*wave damage to heroes on the floor, slow = seconds of slow, cd = cooldown seconds
- *   art = this lord's character picture: {sheet:'img-lord-warlord.webp',fw:187,fh:180,frames:6,h:86}
- *         (frames side by side in one image; fw/fh = size of ONE frame; h = height in game; the character should face LEFT)
- *   bg  = this lord's backgrounds, one per floor: ['img-bg-warlord-1.webp','img-bg-warlord-2.webp'] (cycles if fewer than floors)
- * Example: {id:'warlord',n:'Warlord',spec:'Offense',pas:'+20% damage to all guards',dmg:1.2,skill:'War Cry',sd:'Heavy damage to every hero on this floor',sk:{base:60,perWave:8,cd:30},ex:'Blood Knight',unlock:8} */
-const LORDS=[
-  {id:'overlord',n:'Overlord',spec:'Balanced',pas:'+15% damage to all guards',dmg:1.15,skill:'Shadow Blast',sd:'Blasts every hero on this floor',sk:{base:40,perWave:6},ex:'Shadow Soldier',unlock:1},
-  {id:'necro',n:'Necromancer',spec:'Summoning',pas:'+25% health to all guards',hp:1.25,skill:'Bone Storm',sd:'Hurts and slows every hero on this floor',sk:{base:20,perWave:3,slow:3},ex:'Skeleton Warrior',unlock:4,
+/* DUNGEON LORDS (the player's class): 6 lords, 3 random ones are offered at the start.
+ *   id/n/e = id, name, emoji     dim = dimension affinity (dimensions.js)     role = short title
+ *   passive / active = names defined in abilities.js (effects live there)
+ *   startingMonsters = monster ids (monsters.js) usable from wave 1
+ *   art = character picture {sheet,fw,fh,frames,h} (frames side by side, face LEFT)    bg = background list, one per floor (optional)
+ * A lord without art/bg uses the default look. */
+const LORDS={
+  demon:{id:'demon',n:'Infernal Warlord',e:'⚔️',dim:'demon',role:'Aggressive Commander',passive:'demon_damage',active:'infernal_command',startingMonsters:['fire_imp','hellhound'],
     art:{'sheet':'img-lord-necro.webp','fw':257,'fh':200,'frames':9,'h':90},
     bg:['img-bg-necro-bones.webp']},
-  {id:'warlord',n:'Warlord',spec:'Offense',pas:'+20% damage to all guards',dmg:1.2,skill:'War Cry',sd:'Heavy damage to every hero on this floor',sk:{base:60,perWave:8,cd:30},ex:'Blood Knight',unlock:8,
-    art:{'sheet':'img-lord-warlord.webp','fw':269,'fh':200,'frames':9,'h':97},
-    bg:['img-bg-warlord-throne.webp']}
-];
-const lord=()=>LORDS.find(l=>l.id==G.lord)||LORDS[0];
+  necropolis:{id:'necropolis',n:'Death Monarch',e:'💀',dim:'necropolis',role:'Undead Master',passive:'undead_recruitment',active:'raise_army',startingMonsters:['bone_guard','skeleton_mage'],
+    art:{'sheet':'img-lord-necro.webp','fw':257,'fh':200,'frames':9,'h':90},
+    bg:['img-bg-necro-bones.webp']},
+  forest:{id:'forest',n:'Verdant Sovereign',e:'🌿',dim:'forest',role:'Nature Keeper',passive:'monster_growth',active:'forest_blessing',startingMonsters:['green_slime','cave_spider']},
+  elysium:{id:'elysium',n:'Celestial Arbiter',e:'☁️',dim:'elysium',role:'Divine Guardian',passive:'monster_defense',active:'divine_judgment',startingMonsters:['light_sprite','celestial_guard']},
+  frost:{id:'frost',n:'Frost King',e:'❄️',dim:'frost',role:'Frost Controller',passive:'frost_mastery',active:'winters_grasp',startingMonsters:['frost_wolf','ice_sprite']},
+  void:{id:'void',n:'Void Lord',e:'🌌',dim:'void',role:'Arcane Manipulator',passive:'magic_damage',active:'void_rift',startingMonsters:['voidling','shadow_wraith']}
+};
+const mid=id=>T.findIndex(t=>t.id==id);
+/* resolve(): lord + its abilities, in the shape the game code uses */
+function resolve(L){const P=ABILITIES.passives[L.passive]||{},K=ABILITIES.actives[L.active]||{};
+ return Object.assign({},L,{spec:L.role,pas:P.desc||'',dmg:P.dmg,hp:P.hp,regen:P.regen,skill:K.n||'',sd:K.desc||'',sk:K.sk,start:L.startingMonsters.map(mid).filter(i=>i>=0)})}
+const _R={};
+const lord=()=>{const id=LORDS[G.lord]?G.lord:'demon';return _R[id]||(_R[id]=resolve(LORDS[id]))};
