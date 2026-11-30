@@ -8,10 +8,10 @@ let s,sel=null,pick=0,speed=1,last=0,note='',vf=0,cur='home';
 const starOf=i=>i==0?Math.max(1,G.stars.Goblin||1,...G.owned):G.stars[T[i].n]||1,spdMul=st=>1+.04*(st-1),levelOf=i=>Math.min(100,G.levels[T[i].n]||1),lvMul=lv=>1+.035*(lv-1),lx=h=>{const f=Math.floor(h.d/PL),t=h.d-f*PL;return f%2==0?30+t:330-t},dist=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*.5);
 function init(){s={skillCd:0,flash:0,cast:0,gold:100+10*F('treas'),lives:10+F('tower'),wave:1,floors:1,slots:[],heroes:[],pop:[],proj:[],queue:0,sp:0,active:false,over:false};for(let f=0;f<MAXF;f++)s.slots.push([null,null,null,null,null]);sel=null;vf=0;note=''}
 const digCost=()=>100*s.floors;
-const maxHp=m=>T[m.t].hp*sm(m.star)*lvMul(levelOf(m.t))*(1+.2*(m.lv-1))*(G.lord=='necro'?1.25:1)*(1+.08*F('infirm'));
+const maxHp=m=>T[m.t].hp*sm(m.star)*lvMul(levelOf(m.t))*(1+.2*(m.lv-1))*(lord().hp||1)*(1+.08*F('infirm'));
 const upc=m=>40*m.lv;
 function hpos(h){const f=Math.floor(h.d/PL),t=h.d-f*PL;return{f,x:f%2==0?30+t:330-t,y:232}}
-const dmgOf=m=>T[m.t].dmg*(1+.5*(m.lv-1))*sm(m.star)*lvMul(levelOf(m.t))*(G.lord=='overlord'?1.15:1)*(1+.06*F('forge'));
+const dmgOf=m=>T[m.t].dmg*(1+.5*(m.lv-1))*sm(m.star)*lvMul(levelOf(m.t))*(lord().dmg||1)*(1+.06*F('forge'));
 function newM(t,i,f){const m={t,i,f,lv:1,cd:0,rev:0,born:performance.now()/1000,star:starOf(t),x:MX(f,i),y:SY(i),hx:MX(f,i),hy:SY(i),st:'idle',at:0,ph:0,ihT:0,hurtT:0,deadT:0,dir:f%2?1:-1,h:0};m.max=m.hp=maxHp(m);calc(m);return m}
 function calc(m){const D=T[m.t],st=m.star;m.rate=D.rate/spdMul(st);m.rng=D.melee?0:D.range*(1+.05*(st-1));m.reach=D.melee?D.range*.75:0;m.dm=dmgOf(m);m.slow=D.slow?1.2+.15*(st-1):0;m.ao=D.aoe?D.aoe+5*(st-1):0;m.dur=Math.min(.45,m.rate*.9);m.spd=D.slow?40:58}
 function abilityText(i,st){const D=T[i];return 'Attack speed +'+Math.round((spdMul(st)-1)*100)+'%'+(D.melee?'':' · Range +'+5*(st-1)+'%')+(D.slow?' · Slow '+(1.2+.15*(st-1)).toFixed(1)+'s':'')+(D.aoe?' · Blast '+(D.aoe+5*(st-1)):'')+' · every '+D.n+' you place is '+st+'★'}
@@ -71,3 +71,4 @@ else if(h.st=='dead'){if(h.deadT>.6)s.heroes.splice(i,1)}
 else if(h.d>=s.floors*PL){s.heroes.splice(i,1);s.lives--;if(s.lives<=0)s.over=true;ui()}}
 for(const p of s.pop)p.t-=dt;s.pop=s.pop.filter(p=>p.t>0);
 if(s.active&&s.queue==0&&s.heroes.length==0){s.active=false;const rg=25+s.wave*4,ge=15+3*F('altar');s.gold+=rg;s.wave++;fails=0;G.gems+=ge;G.best=Math.max(G.best,s.wave);const nu=syncUnlocks();waveDone(rg,ge,nu);save();for(const r of s.slots)for(const m of r)if(m&&m.st!='dead'){m.hp=m.max;m.rev=0}ui()}}
+ 
