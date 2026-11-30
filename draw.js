@@ -20,9 +20,9 @@ const ring=['','','#4aa8ff','#b06bff','#ffd36a'][m.star-1];if(ring){X.strokeStyl
 if(m.star>=5&&m.st!='dead')glow(x,y-20,32,'255,200,90',.2);
 X.save();X.translate(x+d*Math.sin(ps*3.14)*(m.t?4:0),y);X.globalAlpha=Math.min(1,e*1.4)*(1-dd*.85);X.scale(1,.25+.75*e);if(dd)X.rotate(dd*1.3*d);
 const one=()=>{X.save();X.scale(d,1);if(m.st=='hurt')X.scale(1.06,.94);
-if(m.t==0&&ok(GB)){const sc=.4+.02*m.star,w=130*sc,h=100*sc,fi=ps>0?Math.min(8,1+Math.floor(ps*8)):m.st=='move'?Math.floor(tm*8+i)%2:0;X.drawImage(GB,130*fi,0,130,100,-w/2,-h+2,w,h);top=h}
-else if(m.t>0&&MS[m.t]&&ok(MS[m.t].im)){const S=MS[m.t],sc=1+.03*(m.star-1),dh=S.dh*sc,dw=dh*S.fw/S.fh,k=S.loop?Math.floor(tm*6+i)%8:ps>0?Math.min(3,Math.floor(ps*4)):m.st=='move'?4+Math.floor(tm*10+i)%4:0;X.drawImage(S.im,S.fw*k,0,S.fw,S.fh,-dw/2,-dh+2,dw,dh);top=dh*(m.t==2?.8:1)}
-else if(m.t>0&&MINI[m.t]&&ok(MINI[m.t])){const z=30+m.star*2,b=go?-Math.abs(Math.sin(tm*10+i))*3:0;X.drawImage(MINI[m.t],-z/2,-z+2+b,z,z);top=z}else if(m.t>0){X.font='26px serif';X.textAlign='center';X.fillText(T[m.t].e,0,-2);top=30}X.restore()};
+if(T[m.t].gb&&ok(GB)){const sc=.4+.02*m.star,w=130*sc,h=100*sc,fi=ps>0?Math.min(8,1+Math.floor(ps*8)):m.st=='move'?Math.floor(tm*8+i)%2:0;X.drawImage(GB,130*fi,0,130,100,-w/2,-h+2,w,h);top=h}
+else if(!T[m.t].gb&&MS[m.t]&&ok(MS[m.t].im)){const S=MS[m.t],sc=1+.03*(m.star-1),dh=S.dh*sc,dw=dh*S.fw/S.fh,k=S.loop?Math.floor(tm*6+i)%8:ps>0?Math.min(3,Math.floor(ps*4)):m.st=='move'?4+Math.floor(tm*10+i)%4:0;X.drawImage(S.im,S.fw*k,0,S.fw,S.fh,-dw/2,-dh+2,dw,dh);top=dh*(m.t==2?.8:1)}
+else if(!T[m.t].gb&&MINI[m.t]&&ok(MINI[m.t])){const z=30+m.star*2,b=go?-Math.abs(Math.sin(tm*10+i))*3:0;X.drawImage(MINI[m.t],-z/2,-z+2+b,z,z);top=z}else if(!T[m.t].gb){X.font='26px serif';X.textAlign='center';X.fillText(T[m.t].e,0,-2);top=30}X.restore()};
 one();if(m.flash>0)lighter(one,.55);X.restore();
 if(m.st=='dead')return;X.fillStyle='#ffd36a';X.font='8px sans-serif';X.textAlign='center';X.fillText(stars(m.star)+(m.lv>1?' L'+m.lv:''),x,y+14);
 if(m.hp<m.max||m.st=='attack')hbar(x,y-top-7,m.hp/m.max,28);
