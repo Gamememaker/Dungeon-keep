@@ -25,3 +25,6 @@ Nothing else needs touching. A monster without art shows its emoji instead.
 
 ## Edit one file on GitHub (phone)
 Open the file in your repo, tap the pencil, change it, tap Commit changes. Reload the game after about a minute.
+
+## Add a lord
+Open `lords.js`, copy a line, change it (there's an example in the comment at the top). The bonus (`dmg` or `hp`) and the skill (`sk`) are all in that one line. No other file needs editing.
