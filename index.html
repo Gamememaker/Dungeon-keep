@@ -21,32 +21,29 @@ window.addEventListener('error',function(e){var d=document.getElementById('dkerr
 <h1>Dungeon Keep</h1><div class="sub">Descend. Survive. Evolve.</div></div>
 </div>
 <div class="stat"><div class="sh"><div id="hdn"></div><div class="rk"><small>Dungeon rank</small><b id="hRank">Squire</b></div></div>
-<div class="sg"><div><small>Best wave</small><b id="hWave">1</b></div><div><small>Gems</small><b id="hGem">0</b></div><div><small>Essence</small><b id="hEss">0</b></div><div><small>Lord</small><b id="hLord">-</b></div></div></div>
+<div class="sg"><div><small>Gold</small><b id="hGold">0</b></div><div><small>Gems</small><b id="hGem">0</b></div><div><small>Essence</small><b id="hEss">0</b></div><div><small>Lord</small><b id="hLord">-</b></div></div></div>
 <nav class="menu" aria-label="Main menu">
 <button class="plate main" id="bGate"><svg viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11M3 21h18M12 7v14M9 14h.01M15 14h.01"/></svg><span>Enter the dungeon</span></button>
 <div class="grid">
 <button class="plate" id="bLord"><svg viewBox="0 0 24 24"><path d="M3 18 5 8l5 4.500L12 5l2 7.500L19 8l2 10zM3 21h18"/></svg><span>Dungeon Lords</span></button>
 <button class="plate" id="bDn"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v13a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5M9 8h7M9 12h7M9 16h4"/></svg><span>Dungeon Registry</span></button>
-<button class="plate" id="bSum"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14zM10 17v3M14 17v3"/><circle cx="9" cy="11.500" r="1.300"/><circle cx="15" cy="11.500" r="1.300"/></svg><span>Monster stats</span></button>
-<button class="plate" id="bMerge"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.500"/><circle cx="15" cy="12" r="5.500"/></svg><span>Monster fusion</span></button>
+<button class="plate" id="bSum"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14zM10 17v3M14 17v3"/><circle cx="9" cy="11.500" r="1.300"/><circle cx="15" cy="11.500" r="1.300"/></svg><span>Monster collection</span></button>
+<button class="plate" id="bPortal"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.500"/><circle cx="15" cy="12" r="5.500"/></svg><span>Portals</span></button>
 <button class="plate" id="bFac"><svg viewBox="0 0 24 24"><path d="M4 21V8l3 2V6h2v4h2V6h2v4h2V6h2v4l3-2v13zM10 21v-5h4v5"/></svg><span>Dungeon facilities</span></button>
-<button class="plate" id="bGacha"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3l6.500 18L3 9h18L5.500 21z"/></svg><span>Summon monsters</span></button>
+<button class="plate" id="bCamp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3l6.500 18L3 9h18L5.500 21z"/></svg><span>Army Camp</span></button>
 </div></nav>
 </div>
 </section>
-<section id="sum" class="scr"><h2>Monster Summon stats</h2><div id="cards"></div><button class="back">Back</button></section>
-<section id="merge" class="scr"><h2>Merge monsters</h2><div class="card" id="mres"></div><button id="mall" class="go" style="width:100%;margin-bottom:8px">Merge all</button><div id="mcards"></div><button class="back">Back</button></section>
+<section id="sum" class="scr"><h2>Monster collection</h2><div id="cards"></div><button class="back">Back</button></section>
 <section id="fac" class="scr"><h2>Dungeon facilities</h2><div class="fz"></div><div class="pill" id="fgem" style="display:inline-block;margin-bottom:8px"></div><p class="dim">Build up your dungeon with gems. Facilities boost every run.</p><div id="fcards"></div><button class="back">Back</button></section>
-<section id="pick" class="scr"><h2>Choose your Dungeon Lord</h2><p class="dim">Your lord is permanent. Choose wisely.</p><div id="pcards"></div></section>
-<section id="lords" class="scr"><h2>Your Dungeon Lord</h2><p class="dim">Your lord is permanent and their passive helps every guard.</p><div id="lcards"></div><button class="back">Back</button></section>
+<section id="pick" class="scr"><h2>Choose your Dungeon Lord</h2><p class="dim">Every lord is shown. Spend gold to unlock more. Your lord and your portal are chosen separately.</p><div id="pcards"></div></section>
+<section id="lords" class="scr"><h2>Your Dungeon Lord</h2><p class="dim">Switch lords any time. Unlocked lords stay unlocked.</p><div id="lcards"></div><button class="back">Back</button></section>
 <section id="reg" class="scr"><h2>Dungeon Registry</h2><div class="card"><span class="dim">Registered dungeon</span><div class="dn" id="rname"></div><div class="dim" id="rdate"></div></div>
 <div class="card"><label for="dnIn">Dungeon name</label><input id="dnIn" maxlength="20" autocomplete="off" spellcheck="false" placeholder="e.g. Shadowfang Keep"><div class="dim" id="dnCount">0/20</div><div id="dnErr" role="alert" style="min-height:18px;font-size:12px"></div><div class="row"><button id="bReg" class="go">Register Dungeon</button></div></div><button class="back">Back</button></section>
-<section id="gacha" class="scr"><h2>Monster Summon</h2><div class="pill" id="gm" style="display:inline-block"></div>
-<p class="dim">Each pull summons a random monster you have unlocked, with a random star level. A monster's best star permanently applies to every copy you place. Clear waves to earn gems. Heroes drop Essence (✦) used to permanently level monsters.</p>
-<p class="dim" id="rates"></p>
-<div id="res" class="card" style="min-height:70px"></div>
-<div class="row"><button id="p1">Pull x1 · 100 gems</button><button id="p10" class="go">Pull x10 · 900 gems</button></div>
-<div id="own" class="card" style="margin-top:8px"></div><button class="back">Back</button></section>
+<section id="portals" class="scr"><h2>Portals</h2><div class="pill" id="pgold"></div><p class="dim">Each portal is a dimension with its own monsters and summoning altar. Unlock portals with gold. Your selected portal decides which monsters you can deploy.</p><div id="pcardsP"></div><button class="back">Back</button></section>
+<section id="altar" class="scr"><h2 id="alTitle"></h2><canvas id="rc" width="720" height="520" style="width:100%;aspect-ratio:360/260;border-radius:14px;display:block;background:#000"></canvas>
+<div id="alCards" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0"></div><div id="alInfo" class="card"></div>
+<button id="alGo" class="go" style="width:100%;margin-bottom:8px">Summon</button><button id="alBack" class="back">Back</button></section>
 <section id="game" class="scr">
 <div id="dname"></div>
 <div id="hud">
@@ -79,6 +76,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('dkerr
 <script src="art.js"></script>
 <script src="draw.js"></script>
 <script src="ui.js"></script>
+<script src="altar.js"></script>
 <script src="start.js"></script>
 <script src="auto.js"></script>
 <script src="home.js"></script>
