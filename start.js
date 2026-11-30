@@ -6,3 +6,8 @@ function paintPick(){if(G.lord)return;
  if(!G.offer){G.offer=pool().sort(()=>Math.random()-.5).slice(0,3);save()}
  $('pcards').innerHTML=G.offer.map(id=>lordCard(LORDS[id],true)).join('');
  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{G.lord=b.dataset.pick;G.offer=null;G.lordAt=Date.now();save();init();syncUnlocks();buildShop();show('home')})}
+
+/* New game: wipes the save (local and, if signed in, cloud) and shows the lord selection again */
+function resetSave(){if(!confirm('Reset your save and start over? This cannot be undone.'))return;
+ G=fresh();save();init();syncUnlocks();buildShop();paintDn();paintPick();show('pick')}
+{const b=document.getElementById('resetBtn');if(b)b.onclick=resetSave}
