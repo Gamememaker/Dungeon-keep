@@ -11,7 +11,7 @@
 <script>/* on-screen error report: shows a red bar if a game file is missing or has an error */
 window.addEventListener('error',function(e){var d=document.getElementById('dkerr');if(!d){d=document.createElement('div');d.id='dkerr';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#a00;color:#fff;font:12px system-ui;padding:6px;white-space:pre-wrap';document.body.appendChild(d)}d.textContent+=(e.target&&e.target.src?'Missing or broken file: '+e.target.src.split('/').pop():e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')')+'\n'},true);</script>
 <div id="app">
-<section id="home" class="scr on"><div id="acct"></div>
+<section id="home" class="scr on"><div id="acct"></div><button id="resetBtn" style="position:absolute;top:46px;right:8px;z-index:6;height:26px;padding:0 10px;border-radius:8px;border:1px solid #6b5530;background:#241a30;color:#f0e3c0;font:600 10px system-ui,sans-serif">New game</button>
 <div class="hm">
 <div class="hero" id="hero">
 <svg class="gate" id="gateSvg" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
