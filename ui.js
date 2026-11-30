@@ -36,7 +36,7 @@ $('go').onclick=()=>{if(s.over){init();ui();return}if(!s.active){startWave();ban
 $('spd').onclick=()=>{speed=speed%3+1;ui()};
 $('auto').onclick=()=>{G.auto=!G.auto;save();aT=aR=aO=0;ui()};
 $('dig').onclick=()=>{const c=digCost();if(s.floors<MAXF&&s.gold>=c){s.gold-=c;s.floors++;vf=s.floors-1;sel=null;ui()}};
-$('sk').onclick=()=>{if(s.over||s.skillCd>0)return;const n=G.lord=='necro';for(const h of s.heroes){if(Math.min(h.f,s.floors-1)!=vf)continue;hurt(h,n?20+s.wave*3:40+s.wave*6);if(n)h.slow=3}s.skillCd=25;s.flash=.4;s.cast=.6};
+$('sk').onclick=()=>{if(s.over||s.skillCd>0)return;const K=lord().sk||{};for(const h of s.heroes){if(Math.min(h.f,s.floors-1)!=vf)continue;hurt(h,(K.base||40)+s.wave*(K.perWave||6));if(K.slow)h.slow=K.slow}s.skillCd=K.cd||25;s.flash=.4;s.cast=.6};
 /* ---------- screens ---------- */
 function show(id){cur=id;document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id));
 if(id=='home')paintHome();homeFx(id=='home');
@@ -79,3 +79,4 @@ function sumUI(){sumUI0();const essEl=document.createElement('div');essEl.classN
 let lastSk='',lastWp='';
 function hudTick(){const sk=$('sk'),cd=s.skillCd,t=cd>0?Math.ceil(cd)+'s':'Ready';if(t!=lastSk){lastSk=t;$('skc').textContent=t;sk.classList.toggle('rdy',cd<=0)}sk.style.setProperty('--cd',(cd/25*100).toFixed(1)+'%');sk.disabled=cd>0||s.over;
 const done=s.active?s.total-s.queue-s.heroes.length:0,txt=s.over?'The keep has fallen':s.active?'Wave '+s.wave+' · '+done+'/'+s.total+' heroes':'Wave '+s.wave+' · ready';if(txt!=lastWp){lastWp=txt;$('wpt').textContent=txt}$('wpf').style.width=(s.active?done/s.total*100:0)+'%'}
+  
