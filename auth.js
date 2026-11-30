@@ -21,6 +21,6 @@ if(ready){
   if(!u)return;
   try{const s=await getDoc(doc(db,'users',u.uid));
    if(s.exists()){const c=JSON.parse(s.data().data),l=window.dkGet();
-    if((c.best||1)>(l.best||1)||((c.best||1)==(l.best||1)&&(c.ts||0)>(l.ts||0))){window.dkApply(c);paint('☁ Loaded save')}else push()}
+    const pr=x=>(x.lord?1e6:0)+(x.best||1);if(c.v===window.dkSaveV&&(pr(c)>pr(l)||(pr(c)==pr(l)&&(c.ts||0)>(l.ts||0)))){window.dkApply(c);paint('☁ Loaded save')}else push()}
    else push()}catch(e){paint('Cloud error')}})
 }else paint();
