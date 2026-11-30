@@ -10,6 +10,7 @@
 <body>
 <script>/* on-screen error report: shows a red bar if a game file is missing or has an error */
 window.addEventListener('error',function(e){var d=document.getElementById('dkerr');if(!d){d=document.createElement('div');d.id='dkerr';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#a00;color:#fff;font:12px system-ui;padding:6px;white-space:pre-wrap';document.body.appendChild(d)}d.textContent+=(e.target&&e.target.src?'Missing or broken file: '+e.target.src.split('/').pop():e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')')+'\n'},true);</script>
+<button id="navBack" type="button" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
 <div id="app">
 <section id="home" class="scr on"><div id="acct"></div><button id="resetBtn" style="position:absolute;top:46px;right:8px;z-index:6;height:26px;padding:0 10px;border-radius:8px;border:1px solid #6b5530;background:#241a30;color:#f0e3c0;font:600 10px system-ui,sans-serif">New game</button>
 <div class="hm">
@@ -35,9 +36,9 @@ window.addEventListener('error',function(e){var d=document.getElementById('dkerr
 </div>
 </section>
 <section id="sum" class="scr"><h2>Monster collection</h2><div id="cards"></div><button class="back">Back</button></section>
-<section id="fac" class="scr"><h2>Dungeon facilities</h2><div class="fz"></div><div class="pill" id="fgem" style="display:inline-block;margin-bottom:8px"></div><p class="dim">Build up your dungeon with gems. Facilities boost every run.</p><div id="fcards"></div><button class="back">Back</button></section>
-<section id="pick" class="scr"><h2>Choose your Dungeon Lord</h2><p class="dim">Every lord is shown. Spend gold to unlock more. Your lord and your portal are chosen separately.</p><div id="pcards"></div></section>
-<section id="lords" class="scr"><h2>Your Dungeon Lord</h2><p class="dim">Switch lords any time. Unlocked lords stay unlocked.</p><div id="lcards"></div><button class="back">Back</button></section>
+<section id="fac" class="scr"><h2>Dungeon facilities</h2><div id="fdetail"></div><div id="dgv"></div><p class="dim" style="margin-top:8px">Tap a room to inspect or upgrade it.</p><button class="back">Back</button></section>
+<section id="pick" class="scr"><h2>Choose your Dungeon Lord</h2><p class="dim">Three lords answer your summons. Choose one to serve you for free. Every other lord can be unlocked later for 50,000 🪙.</p><div id="pcards"></div></section>
+<section id="lords" class="scr"><h2>Your Dungeon Lord</h2><p class="dim">Switch lords any time. Unlocked lords stay unlocked. Every other lord costs 50,000 🪙.</p><div id="lcards"></div><button class="back">Back</button></section>
 <section id="reg" class="scr"><h2>Dungeon Registry</h2><div class="card"><span class="dim">Registered dungeon</span><div class="dn" id="rname"></div><div class="dim" id="rdate"></div></div>
 <div class="card"><label for="dnIn">Dungeon name</label><input id="dnIn" maxlength="20" autocomplete="off" spellcheck="false" placeholder="e.g. Shadowfang Keep"><div class="dim" id="dnCount">0/20</div><div id="dnErr" role="alert" style="min-height:18px;font-size:12px"></div><div class="row"><button id="bReg" class="go">Register Dungeon</button></div></div><button class="back">Back</button></section>
 <section id="portals" class="scr"><h2>Portals</h2><div class="pill" id="pgold"></div><p class="dim">Each portal is a dimension with its own monsters and summoning altar. Unlock portals with gold. Your selected portal decides which monsters you can deploy.</p><div id="pcardsP"></div><button class="back">Back</button></section>
@@ -77,6 +78,7 @@ window.addEventListener('error',function(e){var d=document.getElementById('dkerr
 <script src="draw.js"></script>
 <script src="ui.js"></script>
 <script src="altar.js"></script>
+<script src="facilities.js"></script>
 <script src="start.js"></script>
 <script src="auto.js"></script>
 <script src="home.js"></script>
