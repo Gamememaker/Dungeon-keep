@@ -5,7 +5,7 @@ function autoSpend(){
  for(let n=0;n<14;n++){
   let empty=false,placedOne=false;
   for(let f=0;f<s.floors&&!placedOne;f++)for(let i=0;i<5;i++)if(!s.slots[f][i]){
-   empty=true;const c=i%2?[3,1,0]:(i==2?[2,0]:[0]),t=c.find(x=>run(x)&&s.gold>=T[x].cost);
+   empty=true;const t=autoPick(i,f);
    if(t!==undefined){s.gold-=T[t].cost;s.slots[f][i]=newM(t,i,f);sumfx.push({x:MX(f,i),y:SY(i),t:performance.now()/1000,f});placedOne=true}break}
   if(placedOne)continue;if(empty)return;
   const ms=[];for(const r of s.slots)for(const m of r)if(m&&m.lv<5)ms.push(m);
@@ -23,3 +23,6 @@ function autoTick(dt){
  if(!s.active){if(++aR>=3){aR=0;startWave();banner('Wave '+s.wave,'Auto battle');ui()}}else aR=0;
  if(s.active&&s.skillCd<=0&&s.heroes.some(h=>Math.min(h.f,s.floors-1)==vf))$('sk').onclick();
  if(cur=='game')ui()}
+/* which monster to put on a pad: ranged on odd pads, melee on even pads, strongest affordable first, rotating for variety */
+function autoPick(i,f){const ok=T.map((_,x)=>x).filter(x=>run(x)&&s.gold>=T[x].cost);if(!ok.length)return;
+ const want=ok.filter(x=>!!T[x].melee==(i%2==0)),a=(want.length?want:ok).sort((p,q)=>T[q].cost-T[p].cost);return a[(f*5+i)%a.length]}
