@@ -1,7 +1,8 @@
 /* GAME LOGIC: waves, combat, gold, floors. Heroes spawn via heroKind() in heroes.js */
 const ESS_MUL={g:2.6,m:1.6,k:2.2,r:1.3}; // essence multiplier per hero type
 const fmt=ms=>Math.floor(ms/36e5)+'h '+Math.ceil(ms%36e5/6e4)+'m';
-const run=i=>!!s&&s.wave>=T[i].unlock;const PL=300,MAXF=4,sm=st=>1+.35*(st-1),open=i=>!!(G.unlocked[T[i].n]||G.best>=T[i].unlock),stars=n=>'★'.repeat(n);
+const hid=i=>T[i].unlock>=99&&!(lord().start||[]).includes(i);
+const run=i=>!!s&&(s.wave>=T[i].unlock||(lord().start||[0]).includes(i));const PL=300,MAXF=4,sm=st=>1+.35*(st-1),open=i=>!!(G.unlocked[T[i].n]||G.best>=T[i].unlock),stars=n=>'★'.repeat(n);
 /* slot layout: blockers (even) stand on the hero lane, supports (odd) one step behind; mirrored on odd floors */
 const SX=i=>66+i*44,MX=(f,i)=>f%2?360-SX(i):SX(i),SY=i=>i%2?212:232;
 let s,sel=null,pick=0,speed=1,last=0,note='',vf=0,cur='home';
@@ -33,6 +34,7 @@ function mv(u,tx,ty,v){const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);if(d<.5)ret
 function sep(a){for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<13){const k=(13-d)/2/(d||1),ax=d?dx*k:.5;p.x-=ax;q.x+=ax;p.y-=dy*k;q.y+=dy*k}}}
 function step(dt){
 if(s.over)return;
+const rg=lord().regen;if(rg)for(const r of s.slots)for(const m of r)if(m&&m.hp>0&&m.hp<m.max)m.hp=Math.min(m.max,m.hp+m.max*rg*dt);
 s.skillCd=Math.max(0,s.skillCd-dt);s.flash=Math.max(0,s.flash-dt);s.cast=Math.max(0,s.cast-dt);
 if(s.active&&s.queue>0){s.sp-=dt;if(s.sp<=0){spawn();s.queue--;s.sp=1.3}}
 /* heroes: sword fighters charge in, rangers hold distance and shoot */
@@ -71,4 +73,4 @@ else if(h.st=='dead'){if(h.deadT>.6)s.heroes.splice(i,1)}
 else if(h.d>=s.floors*PL){s.heroes.splice(i,1);s.lives--;if(s.lives<=0)s.over=true;ui()}}
 for(const p of s.pop)p.t-=dt;s.pop=s.pop.filter(p=>p.t>0);
 if(s.active&&s.queue==0&&s.heroes.length==0){s.active=false;const rg=25+s.wave*4,ge=15+3*F('altar');s.gold+=rg;s.wave++;fails=0;G.gems+=ge;G.best=Math.max(G.best,s.wave);const nu=syncUnlocks();waveDone(rg,ge,nu);save();for(const r of s.slots)for(const m of r)if(m&&m.st!='dead'){m.hp=m.max;m.rev=0}ui()}}
- 
+                                                 
