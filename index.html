@@ -6,7 +6,7 @@
 <title>Dungeon Keep</title>
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=4">
-<link rel="stylesheet" href="style2.css?v=4">
+<link rel="stylesheet" href="style2.css?v=5">
 <link rel="stylesheet" href="newlook.css?v=4">
 </head>
 <body>
@@ -33,11 +33,12 @@ window.addEventListener('error',function(e){var d=document.getElementById('dkerr
 <button class="plate" id="bSum"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14zM10 17v3M14 17v3"/><circle cx="9" cy="11.500" r="1.300"/><circle cx="15" cy="11.500" r="1.300"/></svg><span>Monster collection</span></button>
 <button class="plate" id="bPortal"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.500"/><circle cx="15" cy="12" r="5.500"/></svg><span>Portals</span></button>
 <button class="plate" id="bFac"><svg viewBox="0 0 24 24"><path d="M4 21V8l3 2V6h2v4h2V6h2v4h2V6h2v4l3-2v13zM10 21v-5h4v5"/></svg><span>Dungeon facilities</span></button>
-<button class="plate" id="bCamp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3l6.500 18L3 9h18L5.500 21z"/></svg><span>Army Camp</span></button>
+<button class="plate" id="bCamp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span>Monster Quarters</span></button>
 </div></nav>
 </div>
 </section>
 <section id="sum" class="scr"><h2>Monster collection</h2><div id="cards"></div><button class="back">Back</button></section>
+<section id="quarters" class="scr"><h2>Monster Quarters</h2><div id="qHead"></div><div id="qList"></div><button class="back">Back</button></section>
 <section id="fac" class="scr"><h2>Dungeon facilities</h2><div id="fdetail"></div><div id="dgv"></div><p class="dim" style="margin-top:8px">Tap a room to inspect or upgrade it.</p><button class="back">Back</button></section>
 <section id="pick" class="scr"><h2>Choose your Dungeon Lord</h2><p class="dim">Three lords answer your summons. Choose one to serve you for free. Every other lord can be unlocked later for 50,000 🪙.</p><div id="pcards"></div></section>
 <section id="lords" class="scr"><h2>Your Dungeon Lord</h2><p class="dim">Switch lords any time. Unlocked lords stay unlocked. Every other lord costs 50,000 🪙.</p><div id="lcards"></div><button class="back">Back</button></section>
@@ -68,21 +69,22 @@ window.addEventListener('error',function(e){var d=document.getElementById('dkerr
 </section>
 </div>
 <!-- Game code, loaded in this order (see README.md) -->
-<script src="core.js?v=4"></script>
+<script src="core.js?v=5"></script>
 <script src="monsters.js?v=4"></script>
 <script src="abilities.js?v=4"></script>
 <script src="lords.js?v=4"></script>
 <script src="dimensions.js?v=4"></script>
 <script src="floors.js?v=4"></script>
 <script src="heroes.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 <script src="art.js?v=4"></script>
-<script src="draw.js?v=4"></script>
-<script src="ui.js?v=4"></script>
-<script src="altar.js?v=4"></script>
-<script src="facilities.js?v=4"></script>
-<script src="start.js?v=4"></script>
-<script src="auto.js?v=4"></script>
+<script src="draw.js?v=5"></script>
+<script src="ui.js?v=5"></script>
+<script src="altar.js?v=5"></script>
+<script src="facilities.js?v=5"></script>
+<script src="quarters.js?v=5"></script>
+<script src="start.js?v=5"></script>
+<script src="auto.js?v=5"></script>
 <script src="home.js?v=4"></script>
 <script src="main.js?v=4"></script>
 <script type="module" src="auth.js?v=4"></script>
