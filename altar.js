@@ -1,12 +1,7 @@
-/* ARMY CAMP + PORTALS + SUMMONING ALTARS
- * Army Camp: capacity limit for owned monsters. CAMP[level-1] = {cap, cost to reach that level (gold)}.
+/* PORTALS + SUMMONING ALTARS
+ * There is no cap on summoning any more: you can summon as many monsters as you can afford (gold). Every new monster is Normal;
+ * register favourites in the Monster Quarters (quarters.js) to protect them from permanent death.
  * Portals: pick/unlock dimensions (DIMS). Altar: each dimension summons ONLY its own 4 monsters with its own ritual look. */
-const CAMP=[{cap:5,cost:0},{cap:10,cost:400},{cap:18,cost:900},{cap:28,cost:1800},{cap:42,cost:3500}];
-const campMax=()=>CAMP[Math.min(G.camp||1,CAMP.length)-1].cap,campUsed=()=>T.reduce((a,t)=>a+(G.army[t.id]||0)*t.cap,0),campFree=()=>campMax()-campUsed();
-function campCardHTML(){const L=Math.min(G.camp||1,5),nx=CAMP[L];
- return'<div class="card"><b>⛺ Army Camp</b> · Lv '+L+'/5<br>Capacity <b>'+campUsed()+' / '+campMax()+'</b><br><span class="dim">Every monster you own uses camp capacity. 🪙 '+G.gold+'</span><br>'+
- (nx?'Next: capacity '+nx.cap+' (+'+(nx.cap-campMax())+')<button id="campUp" style="margin-top:6px;width:100%"'+(G.gold<nx.cost?' disabled':'')+'>Upgrade · '+nx.cost+' 🪙</button>':'<span class="dim">Maximum level</span>')+'</div>'}
-function bindCamp(){const b=$('campUp');if(b)b.onclick=()=>{const nx=CAMP[Math.min(G.camp||1,5)];if(!nx||G.gold<nx.cost)return;G.gold-=nx.cost;G.camp=(G.camp||1)+1;save();facUI()}}
 /* ---------- portals ---------- */
 function portalsUI(){$('pgold').textContent='🪙 '+G.gold+' · Selected: '+DIMS[G.portal].e+' '+DIMS[G.portal].n;
  $('pcardsP').innerHTML=Object.keys(DIMS).map(id=>{const D=DIMS[id],op=!!G.dimsUnlocked[id],sel=G.portal==id,mons=T.filter(t=>t.dim==id).map(t=>t.e).join(' ');
@@ -20,16 +15,15 @@ let alDim='demon',alSel=0,alRit=null,alRaf=0,alP=[],alMsg='',alLast=0;
 const alMons=()=>T.map((t,i)=>i).filter(i=>T[i].dim==alDim);
 function altarOpen(d){alDim=d;alSel=alMons()[0];alRit=null;alP=[];alMsg='';alUI();cancelAnimationFrame(alRaf);alLoop(performance.now())}
 function alUI(){const D=DIMS[alDim],t=T[alSel];$('alTitle').textContent=D.e+' '+D.n+' altar';
- $('alCards').innerHTML=alMons().map(i=>'<button class="ac'+(i==alSel?' on':'')+'" data-a="'+i+'"><span>'+T[i].e+'</span>'+T[i].n+'<small style="color:'+RAR[T[i].rar]+'">'+T[i].rar+'</small><small>🪙'+T[i].cost+' · ⛺'+T[i].cap+'</small></button>').join('');
+ $('alCards').innerHTML=alMons().map(i=>'<button class="ac'+(i==alSel?' on':'')+'" data-a="'+i+'"><span>'+T[i].e+'</span>'+T[i].n+'<small style="color:'+RAR[T[i].rar]+'">'+T[i].rar+'</small><small>🪙'+T[i].cost+' · ×'+owned(i)+'</small></button>').join('');
  $('alCards').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(alRit&&!alRit.done)return;alSel=+b.dataset.a;alRit=null;alMsg='';alUI()});
- $('alInfo').innerHTML='<b>'+t.e+' '+t.n+'</b> <span style="color:'+RAR[t.rar]+'">'+t.rar+'</span> · '+t.role+'<br><span class="dim">'+t.d+'</span><br>Ability: '+t.ab+'<br>HP '+t.hp+' · DMG '+t.dmg+' · Range '+t.range+'<br>Cost <b>'+t.cost+' 🪙</b> (you have '+G.gold+') · Capacity <b>'+t.cap+'</b> · Camp <b>'+campUsed()+'/'+campMax()+'</b> · Owned ×'+owned(alSel)+(alMsg?'<div style="color:#ff8d7a;margin-top:6px">'+alMsg+'</div>':'');
+ $('alInfo').innerHTML='<b>'+t.e+' '+t.n+'</b> <span style="color:'+RAR[t.rar]+'">'+t.rar+'</span> · '+t.role+'<br><span class="dim">'+t.d+'</span><br>Ability: '+t.ab+'<br>HP '+t.hp+' · DMG '+t.dmg+' · Range '+t.range+'<br>Cost <b>'+t.cost+' 🪙</b> (you have '+G.gold+') · Owned <b>×'+owned(alSel)+'</b> · Registered <b>'+instsOf(alSel).filter(x=>x.reg).length+'</b>'+(alMsg?'<div style="color:#ff8d7a;margin-top:6px">'+alMsg+'</div>':'');
  $('alGo').textContent='Summon · '+t.cost+' 🪙';$('alGo').disabled=!!(alRit&&!alRit.done)}
 $('alBack').onclick=()=>{cancelAnimationFrame(alRaf);show('portals')};
 $('alGo').onclick=()=>{if(alRit&&!alRit.done)return;const t=T[alSel];alMsg='';
  if(G.gold<t.cost)alMsg='Not enough gold: you need '+t.cost+' 🪙.';
- else if(campFree()<t.cap)alMsg='Army Camp is full: '+t.n+' needs '+t.cap+' capacity but only '+Math.max(0,campFree())+' is free. Upgrade the Army Camp (Dungeon facilities).';
  if(alMsg){alUI();return}
- G.gold-=t.cost;G.army[t.id]=(G.army[t.id]||0)+1;save();alRit={t:0,i:alSel};alP=[];alUI()};
+ G.gold-=t.cost;G.mons.push(mkInst(G,t.id));save();alRit={t:0,i:alSel};alP=[];alUI()};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function alLoop(now){if(cur!='altar')return;const dt=Math.min(.05,(now-alLast)/1000||0);alLast=now;alDraw(dt);alRaf=requestAnimationFrame(alLoop)}
 function monImg(c,i,x,y,h){const t=T[i];let im,sx=0,fw,fh;if(t.gb&&ok(GB)){im=GB;fw=130;fh=100}else if(!t.gb&&MS[i]&&ok(MS[i].im)){im=MS[i].im;fw=MS[i].fw;fh=MS[i].fh}
@@ -63,5 +57,6 @@ function alDraw(dt){const c=$('rc').getContext('2d'),D=DIMS[alDim],F=D.fx,W=360,
  if(F.extra=='cracks'&&r&&T_>1.6&&T_<2.8){const gf=c.createLinearGradient(0,0,0,cy+10);gf.addColorStop(0,'rgba(255,120,40,0)');gf.addColorStop(1,'rgba(255,140,50,.7)');c.fillStyle=gf;c.fillRect(cx-22,0,44,cy+10)}
  /* the summoned monster rises out of the circle */
  if(r&&T_>=2.0){const k=Math.min(1,(T_-2)/.9),ez=1-Math.pow(1-k,3);c.globalAlpha=Math.min(1,k*1.6);monImg(c,r.i,cx,cy+34-ez*14,26+ez*66);c.globalAlpha=1}
- if(r&&T_>=2.9){const q=Math.min(1,(T_-2.9)/.4),t=T[r.i];c.globalAlpha=q;c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,H-46,W,46);c.textAlign='center';c.fillStyle='#f0e3c0';c.font='bold 16px Georgia,serif';c.fillText(t.n,cx,H-26);c.fillStyle=RAR[t.rar];c.font='bold 11px system-ui';c.fillText('✦ '+t.rar.toUpperCase()+' ✦ · ⛺'+t.cap,cx,H-10);c.globalAlpha=1;if(!r.done){r.done=1;alUI()}}
+ if(r&&T_>=2.9){const q=Math.min(1,(T_-2.9)/.4),t=T[r.i];c.globalAlpha=q;c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,H-46,W,46);c.textAlign='center';c.fillStyle='#f0e3c0';c.font='bold 16px Georgia,serif';c.fillText(t.n,cx,H-26);c.fillStyle=RAR[t.rar];c.font='bold 11px system-ui';c.fillText('✦ '+t.rar.toUpperCase()+' ✦ · Normal',cx,H-10);c.globalAlpha=1;if(!r.done){r.done=1;alUI()}}
  if(!r){c.globalAlpha=.9;monImg(c,alSel,cx,cy+34,46);c.globalAlpha=1}}
+  
