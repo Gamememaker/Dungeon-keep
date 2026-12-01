@@ -8,14 +8,14 @@ function banner(t,sub,cls){const b=$('banner');b.className='';b.innerHTML='<b>'+
 function waveDone(rg,ge,nu){banner('Wave cleared','+'+rg+' gold &nbsp;·&nbsp; +'+ge+' gems &nbsp;·&nbsp; +'+((G.ess||0)-(s.e0||0))+' ✦'+(nu&&nu.length?' &nbsp;·&nbsp; Monster Summon unlocked: '+nu.join(', '):''),'win')}
 function syncUnlocks(){fixSave();return[]}
 function buildShop(){if(!T[pick]||hid(pick))pick=Math.max(0,T.findIndex((t,i)=>!hid(i)));
-$('types').innerHTML=T.map((t,i)=>'<button class="sc" data-i="'+i+'"'+(hid(i)?' style="display:none"':'')+'><span class="cnt"></span><span class="art">'+(t.gb?'<i class="gart"></i>':MINI[i]?'<img alt="" src="'+MINI[i].src+'">':'<span style="font-size:26px">'+t.e+'</span>')+'</span><b>'+t.n+'</b><span class="st" style="color:'+RAR[t.rar]+'">'+t.rar+'</span><span class="meta"><em>'+t.role+'</em><u>⛺'+t.cap+'</u></span><span class="lk">🔒<small></small></span></button>').join('');
+$('types').innerHTML=T.map((t,i)=>'<button class="sc" data-i="'+i+'"'+(hid(i)?' style="display:none"':'')+'><span class="cnt"></span><span class="art">'+(t.gb?'<i class="gart"></i>':MINI[i]?'<img alt="" src="'+MINI[i].src+'">':'<span style="font-size:26px">'+t.e+'</span>')+'</span><b>'+t.n+'</b><span class="st" style="color:'+RAR[t.rar]+'">'+t.rar+'</span><span class="meta"><em>'+t.role+'</em><u>🪙'+t.cost+'</u></span><span class="lk">🔒<small></small></span></button>').join('');
 document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;pick=i;sel=null;note=run(i)?'':(owned(i)?T[i].n+': all copies are deployed.':'You do not own a '+T[i].n+'. Summon one at the '+DIMS[T[i].dim].n+' altar (Portals).');ui()})}
 function updShop(){document.querySelectorAll('.sc').forEach((b,i)=>{const lk=!run(i);b.classList.toggle('on',i==pick);b.classList.toggle('lk',lk);b.querySelector('.cnt').textContent=owned(i)?'×'+avail(i)+'/'+owned(i):'';b.querySelector('.lk small').textContent=owned(i)?'All deployed':'Summon first'})}
 function info(){const m=sel&&s.slots[sel.f][sel.i],el=$('info');
-if(m){const D=T[m.t];el.innerHTML='<div class="iu"><b>'+D.n+'</b> <span class="st">'+stars(m.star)+'</span><div class="dim">Lv '+m.lv+'/5 · DMG '+dmgOf(m).toFixed(1)+' · HP '+Math.ceil(m.hp)+'/'+Math.ceil(m.max)+'</div></div><button id="up" '+(m.lv>=5||s.gold<upc(m)?'disabled':'')+'>Upgrade<small>'+(m.lv>=5?'max':upc(m)+' gold')+'</small></button><button id="sl">Recall<small>back to camp</small></button>';
-$('up').onclick=()=>{if(m.lv<5&&s.gold>=upc(m)){s.gold-=upc(m);m.lv++;const r=m.hp/m.max;m.max=maxHp(m);m.hp=m.max*r;calc(m);ui()}};
-$('sl').onclick=()=>{s.slots[sel.f][sel.i]=null;sel=null;ui()}}
-else el.innerHTML='<div class="hint">'+(note||'Tap a glowing pad to deploy '+T[pick].n+' ('+avail(pick)+' of '+owned(pick)+' ready, '+campUsed()+'/'+campMax()+' ⛺ camp). '+T[pick].ab+' Front pads hold the line; back pads suit ranged guards.')+'</div>'}
+if(m){const D=T[m.t],ix=instOf(m.u);el.innerHTML='<div class="iu"><b>'+D.n+(ix?' #'+ix.n:'')+'</b> <span class="st">'+stars(m.star)+'</span> '+(m.reg?'<span title="Registered: protected from death">🛡</span>':'<span title="Normal: lost if it dies">⚠</span>')+'<div class="dim">Lv '+m.lv+'/5 · DMG '+dmgOf(m).toFixed(1)+' · HP '+Math.ceil(m.hp)+'/'+Math.ceil(m.max)+'</div></div><button id="up" '+(m.lv>=5||s.gold<upc(m)?'disabled':'')+'>Upgrade<small>'+(m.lv>=5?'max':upc(m)+' gold')+'</small></button><button id="sl">Recall<small>back to ready</small></button>';
+$('up').onclick=()=>{if(m.lv<5&&s.gold>=upc(m)){s.gold-=upc(m);m.lv++;{const x=instOf(m.u);if(x){x.up=m.lv;save()}}const r=m.hp/m.max;m.max=maxHp(m);m.hp=m.max*r;calc(m);ui()}};
+$('sl').onclick=()=>{{const x=instOf(m.u);if(x)x.up=m.lv;save()}s.slots[sel.f][sel.i]=null;sel=null;ui()}}
+else el.innerHTML='<div class="hint">'+(note||'Tap a glowing pad to deploy '+T[pick].n+' ('+avail(pick)+' of '+owned(pick)+' ready). '+T[pick].ab+' Front pads hold the line; back pads suit ranged guards.')+'</div>'}
 function ui(){if(cur!='game')return;
 res('vG','g',s.gold,'rG');res('vL','l',s.lives,'rL');res('vW','w',s.wave,'rW');res('vM','m',G.gems,'rM');$('rL').classList.toggle('low',s.lives<=3&&!s.over);
 const tb=$('tabs');tb.innerHTML='';if(s.floors>1)for(let f=0;f<s.floors;f++){const b=document.createElement('button');b.textContent='Floor '+(f+1);if(f==vf)b.className='on';b.onclick=()=>{vf=f;sel=null;ui()};tb.appendChild(b)}
@@ -41,22 +41,23 @@ function navBackSync(){const b=document.getElementById('navBack');if(!b)return;b
 {const b=document.getElementById('navBack');if(b)b.onclick=()=>{if(cur=='altar')$('alBack').click();else show('home')}}
 function show(id){cur=id;navBackSync();window.scrollTo(0,0);document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id));
 if(id=='home')paintHome();homeFx(id=='home');
-if(id=='sum')sumUI();if(id=='fac')facUI();
+if(id=='sum')sumUI();if(id=='fac')facUI();if(id=='quarters')quartersUI();
 if(id=='lords')lordsUI();if(id=='portals')portalsUI();if(id=='pick')paintPick();if(id=='game'){syncUnlocks();buildShop();for(const k in prev)prev[k]=null;ui()}}
 $('bGate').onclick=()=>{if(!s||s.over)init();show('game')};
-$('bLord').onclick=()=>show('lords');$('bSum').onclick=()=>show('sum');$('bPortal').onclick=()=>show('portals');$('bFac').onclick=()=>{facSel=null;show('fac')};$('bCamp').onclick=()=>{facSel='camp';show('fac')};
+$('bLord').onclick=()=>show('lords');$('bSum').onclick=()=>show('sum');$('bPortal').onclick=()=>show('portals');$('bFac').onclick=()=>{facSel=null;show('fac')};$('bCamp').onclick=()=>show('quarters');
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
 const R_=document.documentElement.style;R_.setProperty('--gob','url('+GB.src+')');R_.setProperty('--bgi','url('+BG.src+')');
 const lm=()=>G.lord=='overlord'?1.15:1,dm=()=>lm()*(1+.06*F('forge')),hm=()=>(G.lord=='necro'?1.25:1)*(1+.08*F('infirm'));
 const FAC=[{k:'forge',e:'⚒️',n:'Goblin Forge',d:'+6% damage to all guards per level'},{k:'infirm',e:'🏥',n:'Infirmary',d:'+8% health to all guards per level'},{k:'treas',e:'💰',n:'Treasury',d:'+6% gold from kills per level'},{k:'tower',e:'🗼',n:'Watchtower',d:'+1 starting life per level'},{k:'altar',e:'🔮',n:'Summoning Altar',d:'+3 gems per cleared wave per level'}],FC=[100,180,300,480,720];
 
-function sumUI(){let h='<div class="pill">✦ Essence '+(G.ess||0)+' · ⛺ Camp '+campUsed()+'/'+campMax()+'</div>';
+function sumUI(){let h='<div class="pill">✦ Essence '+(G.ess||0)+' · 🛡 Quarters '+qUsed()+'/'+qCap()+'</div>';
 for(const d in DIMS){h+='<h3 style="margin:10px 0 4px;color:'+DIMS[d].c1+'">'+DIMS[d].e+' '+DIMS[d].n+'</h3>';
 T.forEach((t,i)=>{if(t.dim!=d)return;const lv=levelOf(i),n=owned(i),cost=lv>=100?0:Math.floor(8*Math.pow(1.065,lv-1));
-h+='<div class="card"><b>'+t.e+' '+t.n+'</b> <span style="color:'+RAR[t.rar]+'">'+t.rar+'</span> · owned ×'+n+' · Lv '+lv+'<br><span class="dim">'+t.role+' · ⛺'+t.cap+' · HP '+Math.round(t.hp*lvMul(lv)*hm())+' · DMG '+(t.dmg*lvMul(lv)*dm()).toFixed(1)+' · '+t.ab+'</span>'+(n?'<button data-lv="'+i+'" style="margin-top:6px;width:100%"'+(lv>=100||(G.ess||0)<cost?' disabled':'')+'>'+(lv>=100?'Max Level 100':'Level Up → '+(lv+1)+' · '+cost+' ✦')+'</button>':'')+'</div>'})}
+h+='<div class="card"><b>'+t.e+' '+t.n+'</b> <span style="color:'+RAR[t.rar]+'">'+t.rar+'</span> · owned ×'+n+(instsOf(i).some(x=>x.reg)?' (🛡'+instsOf(i).filter(x=>x.reg).length+')':'')+' · Lv '+lv+'<br><span class="dim">'+t.role+' · HP '+Math.round(t.hp*lvMul(lv)*hm())+' · DMG '+(t.dmg*lvMul(lv)*dm()).toFixed(1)+' · '+t.ab+'</span>'+(n?'<button data-lv="'+i+'" style="margin-top:6px;width:100%"'+(lv>=100||(G.ess||0)<cost?' disabled':'')+'>'+(lv>=100?'Max Level 100':'Level Up → '+(lv+1)+' · '+cost+' ✦')+'</button>':'')+'</div>'})}
 $('cards').innerHTML=h;document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lv,lv=levelOf(i),c=Math.floor(8*Math.pow(1.065,lv-1));if((G.ess||0)>=c&&lv<100){G.ess-=c;G.levels[T[i].n]=lv+1;save();sumUI()}})}
 let lastSk='',lastWp='';
 function hudTick(){const sk=$('sk'),cd=s.skillCd,t=cd>0?Math.ceil(cd)+'s':'Ready';if(t!=lastSk){lastSk=t;$('skc').textContent=t;sk.classList.toggle('rdy',cd<=0)}sk.style.setProperty('--cd',(cd/25*100).toFixed(1)+'%');sk.disabled=cd>0||s.over;
 const done=s.active?s.total-s.queue-s.heroes.length:0,txt=s.over?'The keep has fallen':s.active?'Wave '+s.wave+' · '+done+'/'+s.total+' heroes':'Wave '+s.wave+' · ready';if(txt!=lastWp){lastWp=txt;$('wpt').textContent=txt}$('wpf').style.width=(s.active?done/s.total*100:0)+'%'}
 
 
+                   
