@@ -1,9 +1,9 @@
 /* DUNGEON FACILITIES: a cutaway (cross-section) picture of your keep.
- * Watchtower on the surface, then Forge + Infirmary, Treasury + Altar, and the Army Camp underneath.
+ * Watchtower on the surface, then Forge + Infirmary, Treasury + Altar, and the Monster Quarters underneath.
  * Tap a room to inspect it and upgrade it. Rooms look richer the higher their level; level 0 rooms are dark and unbuilt.
- * Costs and effects: FAC / FC in ui.js (gems), CAMP in altar.js (gold). Edit scenes in the `SCENE` table below. */
+ * Costs and effects: FAC / FC in ui.js (gems), QUARTERS in game.js (gold). Edit scenes in the `SCENE` table below. */
 let facSel=null,facFlash=null;
-const FROOM={forge:{x:8,y:100,w:160,h:126},infirm:{x:192,y:100,w:160,h:126},treas:{x:8,y:232,w:160,h:126},altar:{x:192,y:232,w:160,h:126},camp:{x:8,y:364,w:344,h:118}};
+const FROOM={forge:{x:8,y:100,w:160,h:126},infirm:{x:192,y:100,w:160,h:126},treas:{x:8,y:232,w:160,h:126},altar:{x:192,y:232,w:160,h:126},quarters:{x:8,y:364,w:344,h:118}};
 const rng=seed=>{let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}};
 const SPK=(x,y,r,d)=>'<g transform="translate('+x+' '+y+')"><path class="fl-tw" style="animation-delay:'+d+'s" d="M0-'+r+'L'+r*.28+'-'+r*.28+' '+r+' 0 '+r*.28+' '+r*.28+' 0 '+r+' -'+r*.28+' '+r*.28+' -'+r+' 0 -'+r*.28+'-'+r*.28+'Z" fill="#fff6c8"/></g>';
 
@@ -41,13 +41,13 @@ altar(lv){let s='<rect width="160" height="126" fill="#150c28"/><rect width="160
  const sc=.8+lv*.12;s+='<g transform="translate(80 54)"><g class="fl-bob"><circle r="'+(22*sc).toFixed(1)+'" fill="url(#gViolet)" class="fl-pulse"/><path d="M0-14L10 0 0 14-10 0Z" transform="scale('+sc.toFixed(2)+')" fill="url(#gGem)" stroke="#e8d6ff" stroke-width="1.2"/><path d="M0-14V14M-10 0H10" transform="scale('+sc.toFixed(2)+')" stroke="#fff" stroke-opacity=".55" stroke-width=".8"/></g></g>';
  const cp=[[26,104],[134,104],[46,114],[114,114],[80,118]];for(let i=0;i<Math.min(lv,5);i++){const p=cp[i];s+='<g transform="translate('+p[0]+' '+p[1]+')"><rect x="-2" y="-9" width="4" height="9" fill="#efe4c4"/><g transform="translate(0 -9)"><g class="fl-flame"><path d="M0 0q-3-4 0-9 3 5 0 9z" fill="#ffb347"/></g></g></g>'}
  return s},
-camp(lv){const W=344;let s='<rect width="344" height="118" fill="#18160f"/><rect width="344" height="118" fill="url(#pBrick)" opacity=".5"/><rect y="96" width="344" height="22" fill="#0d0b07"/><rect y="96" width="344" height="2" fill="#6a5a30"/>';
- const n=Math.min(G.camp||1,5),cols=['#7a3030','#2f5a7a','#5a7a30','#7a5a2f','#5a3a7a'];
+quarters(lv){const W=344;let s='<rect width="344" height="118" fill="#18160f"/><rect width="344" height="118" fill="url(#pBrick)" opacity=".5"/><rect y="96" width="344" height="22" fill="#0d0b07"/><rect y="96" width="344" height="2" fill="#6a5a30"/>';
+ const n=qLv(),cols=['#7a3030','#2f5a7a','#5a7a30','#7a5a2f','#5a3a7a'];
  for(let i=0;i<n;i++){const x=44+i*56;s+='<g transform="translate('+x+' 84)"><path d="M-30 0L0-36 30 0z" fill="'+cols[i]+'" stroke="#0a0505" stroke-width="1.5"/><path d="M-8 0L0-18 8 0z" fill="#0d0805"/><path d="M0-36V-46" stroke="#d4a84b" stroke-width="1.5"/><path d="M0-46l9 3-9 3z" fill="#d4a84b"/></g>'}
  s+='<g transform="translate(316 96)"><circle cy="-8" r="26" fill="url(#gGlow)" opacity=".5"/><path d="M-12 0l24-6M12 0l-24-6" stroke="#5a3a22" stroke-width="3"/><g class="fl-flame"><path d="M-8-4q-5-12 4-22 1 7 5 9 3-8 3-14 8 12 3 27z" fill="url(#gFire)"/></g></g>';
- const L=[];T.forEach((t,i)=>{const c=Math.min(owned(i),2);for(let k=0;k<c;k++)L.push(i)});
+ const L=[];for(const x of G.mons)if(x.reg){const i=T.findIndex(t=>t.id==x.id);if(i>=0)L.push(i)}
  L.slice(0,11).forEach((i,j)=>{const x=14+j*24,m=(typeof MINI!=='undefined')&&MINI[i];s+='<g transform="translate('+x+' 66)"><g class="fl-march" style="animation-delay:-'+(j*.17).toFixed(2)+'s">'+(m&&m.src?'<image href="'+m.src+'" width="28" height="28"/>':'<text y="22" font-size="22">'+T[i].e+'</text>')+'</g></g>'});
- if(!L.length)s+='<text x="172" y="72" text-anchor="middle" class="fl-t" font-size="9" fill="#a89870">No monsters yet · summon some at a portal altar</text>';
+ if(!L.length)s+='<text x="172" y="72" text-anchor="middle" class="fl-t" font-size="9" fill="#a89870">No registered monsters · tap to manage the quarters</text>';
  return s}
 };
 
@@ -88,7 +88,7 @@ function facRoom(k,name,e,lv,scene){const r=FROOM[k],sel=facSel==k,fl=facFlash==
  '<g transform="translate('+(w-48)+' 6)"><rect width="42" height="15" rx="4" fill="'+(lv?'#d4a84b':'#3a3346')+'" stroke="#0a0505"/><text x="21" y="10.800" text-anchor="middle" class="fl-t" font-size="8.500" fill="'+(lv?'#2a1206':'#a89cb8')+'" font-weight="700">'+tag+'</text></g>'+
  '<rect class="fr-edge" width="'+w+'" height="'+h+'" rx="6" fill="none"/><rect class="hit" width="'+w+'" height="'+h+'" fill="transparent"/></g>'}
 
-function facSvg(){const camp=Math.min(G.camp||1,5);
+function facSvg(){
  let ladder='';for(let y=104;y<484;y+=11)ladder+='<path d="M174 '+y+'H186"/>';
  return'<svg viewBox="0 0 360 490" role="img" aria-label="Cutaway of your dungeon">'+facDefs()+facSurface()+
  '<rect y="94" width="360" height="396" fill="url(#gEarth)"/><rect y="94" width="360" height="396" fill="url(#pRock)"/><rect y="92" width="360" height="4" fill="#3a5a2a"/>'+
@@ -96,22 +96,23 @@ function facSvg(){const camp=Math.min(G.camp||1,5);
  '<g transform="translate(0 0)"><g class="fl-lift"><rect x="170" y="198" width="20" height="5" rx="1" fill="#8a6038" stroke="#0a0505"/><text x="180" y="197" text-anchor="middle" font-size="10">😈</text></g></g>'+
  facRoom('forge','Goblin Forge','⚒️',F('forge'),SCENE.forge(F('forge')))+facRoom('infirm','Infirmary','🏥',F('infirm'),SCENE.infirm(F('infirm')))+
  facRoom('treas','Treasury','💰',F('treas'),SCENE.treas(F('treas')))+facRoom('altar','Summoning Altar','🔮',F('altar'),SCENE.altar(F('altar')))+
- facRoom('camp','Army Camp  ·  '+campUsed()+'/'+campMax(),'⛺',camp,SCENE.camp(camp))+'</svg>'}
+ facRoom('quarters','Monster Quarters  ·  '+qUsed()+'/'+qCap(),'🛡️',qLv(),SCENE.quarters(qLv()))+'</svg>'}
 
 const FEFF={forge:l=>'+'+6*l+'% guard damage',infirm:l=>'+'+8*l+'% guard health',treas:l=>'+'+6*l+'% gold from kills',tower:l=>'+'+l+' starting '+(l==1?'life':'lives'),altar:l=>'+'+3*l+' gems per cleared wave'};
 function facDetail(){const k=facSel;let e,n,lv,max=5,desc,now,next,cost,cur,bal;
- if(k=='camp'){lv=Math.min(G.camp||1,5);const nx=CAMP[lv];e='⛺';n='Army Camp';desc='Every monster you own uses camp capacity. A bigger camp lets you keep a larger army.';now='Capacity '+campUsed()+' / '+campMax();next=nx?'Next level: capacity '+nx.cap+' (+'+(nx.cap-campMax())+')':'';cost=nx?nx.cost:0;cur='🪙';bal=G.gold}
+ if(k=='quarters'){lv=qLv();const nx=QUARTERS[lv];e='🛡️';n='Monster Quarters';desc='Register your favourite monsters here. Registered monsters can never die permanently: if one falls in battle it recovers for free when the battle ends.';now='Registered '+qUsed()+' / '+qCap()+' · '+qFree()+' slot'+(qFree()==1?'':'s')+' free';next=nx?'Next level: capacity '+nx.cap+' (+'+(nx.cap-qCap())+')':'';cost=nx?nx.cost:0;cur='🪙';bal=G.gold}
  else{const f=FAC.find(x=>x.k==k);e=f.e;n=f.n;lv=F(k);desc=f.d+'.';now=lv?'Now: '+FEFF[k](lv):'Not built yet';next=lv<5?'Next level: '+FEFF[k](lv+1):'';cost=lv<5?FC[lv]:0;cur='💎';bal=G.gems}
  const maxed=lv>=max;
  return'<div class="pill-row"><span class="pill">💎 '+gp(G.gems)+'</span><span class="pill">🪙 '+gp(G.gold)+'</span></div>'+
  '<div class="card fd"><div class="fd-h"><b>'+e+' '+n+'</b><span>Lv '+lv+'/'+max+'</span></div><div>'+[0,1,2,3,4].map(i=>'<i class="pip'+(i<lv?' on':'')+'"></i>').join('')+'</div>'+
  '<div class="dim" style="margin-top:4px">'+desc+'</div><div class="fd-now">'+now+'</div>'+(next?'<div class="dim">'+next+'</div>':'')+
- '<button id="facUp" class="go" style="margin-top:8px;width:100%"'+(maxed||bal<cost?' disabled':'')+'>'+(maxed?'Max level':(lv?'Upgrade':'Build')+' · '+gp(cost)+' '+cur)+'</button></div>'}
+ '<button id="facUp" class="go" style="margin-top:8px;width:100%"'+(maxed||bal<cost?' disabled':'')+'>'+(maxed?'Max level':(lv?'Upgrade':'Build')+' · '+gp(cost)+' '+cur)+'</button>'+(k=='quarters'?'<button id="qOpen" style="margin-top:6px;width:100%">Manage monsters</button>':'')+'</div>'}
 function facUI(){if(!facSel)facSel='forge';
  $('fdetail').innerHTML=facDetail();$('dgv').innerHTML=facSvg();facFlash=null;
  const b=$('facUp');if(b)b.onclick=()=>{const k=facSel;
-  if(k=='camp'){const nx=CAMP[Math.min(G.camp||1,5)];if(!nx||G.gold<nx.cost)return;G.gold-=nx.cost;G.camp=(G.camp||1)+1}
+  if(k=='quarters'){if(!qUpgrade())return}
   else{const lv=F(k),c=FC[lv];if(lv>=5||G.gems<c)return;G.gems-=c;G.fac[k]++}
-  save();facFlash=k;facUI()}}
+  save();facFlash=k;facUI()}
+ const q=$('qOpen');if(q)q.onclick=()=>show('quarters')}
 {const d=$('dgv'),pickRoom=e=>{const g=e.target.closest&&e.target.closest('[data-room]');if(g){facSel=g.dataset.room;facUI()}};
  d.onclick=pickRoom;d.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pickRoom(e)}}}
