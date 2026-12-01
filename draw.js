@@ -24,7 +24,7 @@ if(T[m.t].gb&&ok(GB)){const sc=.4+.02*m.star,w=130*sc,h=100*sc,fi=ps>0?Math.min(
 else if(!T[m.t].gb&&MS[m.t]&&ok(MS[m.t].im)){const S=MS[m.t],sc=1+.03*(m.star-1),dh=S.dh*sc,dw=dh*S.fw/S.fh,k=S.loop?Math.floor(tm*6+i)%8:ps>0?Math.min(3,Math.floor(ps*4)):m.st=='move'?4+Math.floor(tm*10+i)%4:0;X.drawImage(S.im,S.fw*k,0,S.fw,S.fh,-dw/2,-dh+2,dw,dh);top=dh*(m.t==2?.8:1)}
 else if(!T[m.t].gb&&MINI[m.t]&&ok(MINI[m.t])){const z=30+m.star*2,b=go?-Math.abs(Math.sin(tm*10+i))*3:0;X.drawImage(MINI[m.t],-z/2,-z+2+b,z,z);top=z}else if(!T[m.t].gb){X.font='26px serif';X.textAlign='center';X.fillText(T[m.t].e,0,-2);top=30}X.restore()};
 one();if(m.flash>0)lighter(one,.55);X.restore();
-if(m.st=='dead')return;X.fillStyle='#ffd36a';X.font='8px sans-serif';X.textAlign='center';X.fillText(stars(m.star)+(m.lv>1?' L'+m.lv:''),x,y+14);
+if(m.st=='dead')return;X.fillStyle='#ffd36a';X.font='8px sans-serif';X.textAlign='center';X.fillText((m.reg?'🛡':'')+stars(m.star)+(m.lv>1?' L'+m.lv:''),x,y+14);
 if(m.hp<m.max||m.st=='attack')hbar(x,y-top-7,m.hp/m.max,28);
 if(on){X.fillStyle='#ffd36a';const bb=Math.sin(tm*5)*2;X.beginPath();X.moveTo(x,y-top-11+bb+6);X.lineTo(x-4,y-top-11+bb);X.lineTo(x+4,y-top-11+bb);X.fill()}}
 function drawHero(h,tm){const c=h.ch,d=h.dir||1,u=.44*(c?.95:1)*(h.k=='k'?1.2:1),SS=HERO_ART[h.k]||null,w=SS?SS.dw:HOW*u,hh=SS?SS.dh:HOH*u,ps=h.st=='attack'?Math.min(1,h.at/h.dur):0,dd=h.st=='dead'?Math.min(1,h.deadT/.55):0;
