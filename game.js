@@ -21,7 +21,7 @@ const PL=300,MAXF=4,sm=st=>1+.35*(st-1),stars=n=>'★'.repeat(n);
 const SX=i=>66+i*44,MX=(f,i)=>f%2?360-SX(i):SX(i),SY=i=>i%2?212:232;
 let s,sel=null,pick=0,speed=1,last=0,note='',vf=0,cur='home';
 const starOf=i=>1,spdMul=st=>1+.04*(st-1),levelOf=i=>Math.min(100,G.levels[T[i].n]||1),lvMul=lv=>1+.035*(lv-1),lx=h=>{const f=Math.floor(h.d/PL),t=h.d-f*PL;return f%2==0?30+t:330-t},dist=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*.5);
-function init(){s={dead:{},skillCd:0,flash:0,cast:0,lives:10+F('tower'),wave:1,floors:1,slots:[],heroes:[],pop:[],proj:[],queue:0,sp:0,active:false,over:false};for(let f=0;f<MAXF;f++)s.slots.push([null,null,null,null,null]);Object.defineProperty(s,'gold',{get:()=>G.gold,set:v=>{G.gold=Math.max(0,Math.floor(v));qSave()},enumerable:true});sel=null;vf=0;note=''}
+function init(){s={dead:{},skillCd:0,flash:0,cast:0,lives:10+F('tower'),wave:Math.max(1,(G.best||1)-1),farm:(G.best||1)>1,floors:1,slots:[],heroes:[],pop:[],proj:[],queue:0,sp:0,active:false,over:false};for(let f=0;f<MAXF;f++)s.slots.push([null,null,null,null,null]);Object.defineProperty(s,'gold',{get:()=>G.gold,set:v=>{G.gold=Math.max(0,Math.floor(v));qSave()},enumerable:true});sel=null;vf=0;note=''}
 const digCost=()=>100*s.floors;
 const maxHp=m=>T[m.t].hp*sm(m.star)*lvMul(levelOf(m.t))*(1+.2*(m.lv-1))*(lord().hp||1)*(1+.08*F('infirm'));
 const upc=m=>40*m.lv;
@@ -47,7 +47,7 @@ if(u.st=='attack'){u.at+=dt;if(!u.hitD&&u.at>=u.dur*.5){u.hitD=1;strike(u)}if(u.
 function mv(u,tx,ty,v){const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);if(d<.5)return;const k=Math.min(1,v/d);u.x+=dx*k;u.y+=dy*k;if(Math.abs(dx)>.5)u.dir=dx>0?1:-1}
 function sep(a){for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<13){const k=(13-d)/2/(d||1),ax=d?dx*k:.5;p.x-=ax;q.x+=ax;p.y-=dy*k;q.y+=dy*k}}}
 function step(dt){
-if(s.over)return;
+if(s.over){s.overT=(s.overT||0)+dt;if(s.overT>2){init();ui()}return}/* keep fell: auto-resume on the last cleared wave */
 const rg=lord().regen;if(rg)for(const r of s.slots)for(const m of r)if(m&&m.hp>0&&m.hp<m.max)m.hp=Math.min(m.max,m.hp+m.max*rg*dt);
 s.skillCd=Math.max(0,s.skillCd-dt);s.flash=Math.max(0,s.flash-dt);s.cast=Math.max(0,s.cast-dt);
 if(s.active&&s.queue>0){s.sp-=dt;if(s.sp<=0){spawn();s.queue--;s.sp=1.3}}
@@ -87,7 +87,7 @@ if(h.hp<=0&&h.st!='dead'){h.st='dead';h.deadT=0;const gg=Math.round(h.gold*(1+.0
 else if(h.st=='dead'){if(h.deadT>.6)s.heroes.splice(i,1)}
 else if(h.d>=s.floors*PL){s.heroes.splice(i,1);s.lives--;if(s.lives<=0){s.over=true;endBattle()}ui()}}
 for(const p of s.pop)p.t-=dt;s.pop=s.pop.filter(p=>p.t>0);
-if(s.active&&s.queue==0&&s.heroes.length==0){s.active=false;const rg=25+s.wave*4,ge=15+3*F('altar');s.gold+=rg;s.wave++;fails=0;G.gems+=ge;G.best=Math.max(G.best,s.wave);const nu=syncUnlocks();waveDone(rg,ge,nu);save();for(const r of s.slots)for(const m of r)if(m&&m.st!='dead'){m.hp=m.max;m.rev=0;const x=instOf(m.u);if(x){x.xp+=5+s.wave;x.up=m.lv}}endBattle();save();ui()}}
+if(s.active&&s.queue==0&&s.heroes.length==0){s.active=false;const rg=25+s.wave*4,ge=15+3*F('altar');s.gold+=rg;if(!s.farm)s.wave++;fails=0;G.gems+=ge;G.best=Math.max(G.best,s.wave);const nu=syncUnlocks();waveDone(rg,ge,nu);save();for(const r of s.slots)for(const m of r)if(m&&m.st!='dead'){m.hp=m.max;m.rev=0;const x=instOf(m.u);if(x){x.xp+=5+s.wave;x.up=m.lv}}endBattle();save();ui()}}
 
                                                     
 
@@ -99,4 +99,3 @@ function monsterDied(m){const x=instOf(m.u);if(!x)return;x.up=Math.max(x.up,m.lv
 /* battle over (wave cleared or keep fallen): dead registered monsters recover on their own, no gold charged */
 function endBattle(){const ids=Object.keys(s.dead||{});if(!ids.length)return;const t=Date.now()+RECOVER_MS;for(const u of ids){const x=instOf(+u);if(x)x.rec=t}s.dead={};save();
  setTimeout(()=>{if(cur=='game')ui();if(cur=='quarters')quartersUI()},RECOVER_MS+60)}
- 
