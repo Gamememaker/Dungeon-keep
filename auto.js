@@ -11,7 +11,7 @@ function autoSpend(){
   const ms=[];for(const r of s.slots)for(const m of r)if(m&&m.lv<5)ms.push(m);
   if(s.floors<MAXF&&(s.floors<3||!ms.length)){if(s.gold>=digCost()){s.gold-=digCost();s.floors++;continue}return}
   ms.sort((a,b)=>a.lv-b.lv);const m=ms[0];
-  if(m&&s.gold>=upc(m)){s.gold-=upc(m);m.lv++;const r=m.hp/m.max;m.max=maxHp(m);m.hp=m.max*r;calc(m);continue}
+  if(m&&s.gold>=upc(m)){s.gold-=upc(m);m.lv++;{const x=instOf(m.u);if(x){x.up=m.lv;qSave()}}const r=m.hp/m.max;m.max=maxHp(m);m.hp=m.max*r;calc(m);continue}
   return}
 }
 function autoTick(dt){
