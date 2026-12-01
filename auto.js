@@ -16,10 +16,9 @@ function autoSpend(){
 }
 function autoTick(dt){
  if(!G.auto||!s)return;
- if(s.over){aO+=dt;if(aO>2.5){aO=0;fails++;init();autoBoot(Math.max(1,G.best-fails));autoSpend();startWave();banner('Auto retry','Wave '+s.wave);ui()}return}
+ if(s.over){aO+=dt;if(aO>2.5){aO=0;init();autoSpend();startWave();banner('Auto retry','Wave '+s.wave);ui()}return}
  aT+=dt;if(aT<.5)return;aT=0;
- if(!s.active&&!s.autoInit&&s.wave==1&&G.best>1&&!s.slots.some(r=>r.some(Boolean)))autoBoot(Math.max(1,G.best-fails));
- autoSpend();
+  autoSpend();
  if(!s.active){if(++aR>=3){aR=0;startWave();banner('Wave '+s.wave,'Auto battle');ui()}}else aR=0;
  if(s.active&&s.skillCd<=0&&s.heroes.some(h=>Math.min(h.f,s.floors-1)==vf))$('sk').onclick();
  if(cur=='game')ui()}
