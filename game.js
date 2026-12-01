@@ -13,7 +13,8 @@ const statusOf=x=>onField(x.uid)&&!s.over?'Deployed':(s&&s.dead&&s.dead[x.uid])?
 const ready=x=>statusOf(x)=='Available'&&!(s&&s.slots.some(r=>r.some(m=>m&&m.u==x.uid)));
 const owned=i=>instsOf(i).length,avail=i=>instsOf(i).filter(ready).length,deployed=i=>instsOf(i).filter(x=>statusOf(x)=='Deployed').length,hid=i=>T[i].dim!=G.portal,run=i=>!!s&&avail(i)>0,open=i=>owned(i)>0;
 /* which copy goes onto a pad: registered first, then the most upgraded */
-const pickInst=i=>instsOf(i).filter(ready).sort((a,b)=>(b.reg-a.reg)||(b.up-a.up)||(b.xp-a.xp)||(a.uid-b.uid))[0];
+let wantU=0;/* monster chosen in the Quarters lobby: deployed first, free of charge */
+const pickInst=i=>instsOf(i).find(x=>x.uid==wantU&&ready(x))||instsOf(i).filter(ready).sort((a,b)=>(b.reg-a.reg)||(b.up-a.up)||(b.xp-a.xp)||(a.uid-b.uid))[0];
 let _qs=0;const qSave=()=>{clearTimeout(_qs);_qs=setTimeout(save,400)};
 const PL=300,MAXF=4,sm=st=>1+.35*(st-1),stars=n=>'★'.repeat(n);
 /* slot layout: blockers (even) stand on the hero lane, supports (odd) one step behind; mirrored on odd floors */
@@ -26,7 +27,7 @@ const maxHp=m=>T[m.t].hp*sm(m.star)*lvMul(levelOf(m.t))*(1+.2*(m.lv-1))*(lord().
 const upc=m=>40*m.lv;
 function hpos(h){const f=Math.floor(h.d/PL),t=h.d-f*PL;return{f,x:f%2==0?30+t:330-t,y:232}}
 const dmgOf=m=>T[m.t].dmg*(1+.5*(m.lv-1))*sm(m.star)*lvMul(levelOf(m.t))*(lord().dmg||1)*(1+.06*F('forge'));
-function newM(t,i,f){const u=pickInst(t),m={u:u&&u.uid,reg:!!(u&&u.reg),t,i,f,lv:u?u.up:1,cd:0,rev:0,born:performance.now()/1000,star:starOf(t),x:MX(f,i),y:SY(i),hx:MX(f,i),hy:SY(i),st:'idle',at:0,ph:0,ihT:0,hurtT:0,deadT:0,dir:f%2?1:-1,h:0};m.max=m.hp=maxHp(m);calc(m);return m}
+function newM(t,i,f){const u=pickInst(t);if(u&&u.uid==wantU)wantU=0;const m={u:u&&u.uid,reg:!!(u&&u.reg),t,i,f,lv:u?u.up:1,cd:0,rev:0,born:performance.now()/1000,star:starOf(t),x:MX(f,i),y:SY(i),hx:MX(f,i),hy:SY(i),st:'idle',at:0,ph:0,ihT:0,hurtT:0,deadT:0,dir:f%2?1:-1,h:0};m.max=m.hp=maxHp(m);calc(m);return m}
 function calc(m){const D=T[m.t],st=m.star;m.rate=D.rate/spdMul(st);m.rng=D.melee?0:D.range*(1+.05*(st-1));m.reach=D.melee?D.range*.75:0;m.dm=dmgOf(m);m.slow=D.slow?1.2+.15*(st-1):0;m.ao=D.aoe?D.aoe+5*(st-1):0;m.dur=Math.min(.45,m.rate*.9);m.spd=D.spd||(D.slow?40:58);m.cl=D.cleave||0;m.stun=D.stun||0;m.aura=D.aura||0}
 function abilityText(i,st){const D=T[i];return 'Attack speed +'+Math.round((spdMul(st)-1)*100)+'%'+(D.melee?'':' · Range +'+5*(st-1)+'%')+(D.slow?' · Slow '+(1.2+.15*(st-1)).toFixed(1)+'s':'')+(D.aoe?' · Blast '+(D.aoe+5*(st-1)):'')+' · every '+D.n+' you place is '+st+'★'}
 function placed(){return[0,0,0,0,0,0]}
@@ -98,4 +99,4 @@ function monsterDied(m){const x=instOf(m.u);if(!x)return;x.up=Math.max(x.up,m.lv
 /* battle over (wave cleared or keep fallen): dead registered monsters recover on their own, no gold charged */
 function endBattle(){const ids=Object.keys(s.dead||{});if(!ids.length)return;const t=Date.now()+RECOVER_MS;for(const u of ids){const x=instOf(+u);if(x)x.rec=t}s.dead={};save();
  setTimeout(()=>{if(cur=='game')ui();if(cur=='quarters')quartersUI()},RECOVER_MS+60)}
-                      
+ 
