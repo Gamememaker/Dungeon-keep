@@ -21,7 +21,7 @@ res('vG','g',s.gold,'rG');res('vL','l',s.lives,'rL');res('vW','w',s.wave,'rW');r
 const tb=$('tabs');tb.innerHTML='';if(s.floors>1)for(let f=0;f<s.floors;f++){const b=document.createElement('button');b.textContent='Floor '+(f+1);if(f==vf)b.className='on';b.onclick=()=>{vf=f;sel=null;ui()};tb.appendChild(b)}
 updShop();info();$('skn').textContent=lord().skill;
 $('digt').textContent=s.floors<MAXF?'Dig · '+digCost():'Max';$('dig').disabled=s.floors>=MAXF||s.gold<digCost()||s.over;$('spdt').textContent='Speed x'+speed;
-$('autot').textContent='Auto: '+(G.auto?'On':'Off');$('auto').classList.toggle('on',!!G.auto);$('got').textContent=s.over?'Retry':s.active?'Wave in progress':'Start wave '+s.wave;$('go').disabled=s.active&&!s.over}
+$('autot').textContent='Auto: '+(G.auto?'On':'Off');$('auto').classList.toggle('on',!!G.auto);$('got').textContent=s.over?'Resuming…':s.active?'Wave in progress':'Start wave '+s.wave;$('go').disabled=s.active||s.over;const pb=$('push');pb.hidden=!(s.farm&&!s.active&&!s.over);pb.textContent='⚔ Push farther · Wave '+G.best}
 C.addEventListener('pointerdown',e=>{if(s.over)return;const r=C.getBoundingClientRect(),gx=(e.clientX-r.left)/r.width*360,gy=(e.clientY-r.top)/r.height*270;let b=-1,bd=1e9;
 for(let i=0;i<5;i++){const dx=gx-MX(vf,i),dy=gy-(SY(i)-14),d=dx*dx+dy*dy;if(Math.abs(dx)<20&&Math.abs(dy)<32&&d<bd){bd=d;b=i}}
 if(b<0){sel=null;note='';ui();return}
@@ -31,6 +31,7 @@ if(!run(pick))note=owned(pick)?D.n+': all copies are deployed.':'You do not own 
 else{const m=newM(pick,b,vf),tm=performance.now()/1000;s.slots[vf][b]=m;sumfx.push({x:MX(vf,b),y:SY(b),t:tm,f:vf});note=''}
 ui()});
 $('go').onclick=()=>{if(s.over){init();ui();return}if(!s.active){startWave();banner('Wave '+s.wave,'The heroes approach!')}};
+$('push').onclick=()=>{if(!s.farm||s.active||s.over)return;s.farm=false;s.wave=Math.max(1,G.best||1);banner('Push','Wave '+s.wave+': new stage!');ui()};
 $('spd').onclick=()=>{speed=speed%3+1;ui()};
 $('auto').onclick=()=>{G.auto=!G.auto;save();aT=aR=aO=0;ui()};
 $('dig').onclick=()=>{const c=digCost();if(s.floors<MAXF&&s.gold>=c){s.gold-=c;s.floors++;vf=s.floors-1;sel=null;ui()}};
@@ -57,7 +58,6 @@ h+='<div class="card"><b>'+t.e+' '+t.n+'</b> <span style="color:'+RAR[t.rar]+'">
 $('cards').innerHTML=h;document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lv,lv=levelOf(i),c=Math.floor(8*Math.pow(1.065,lv-1));if((G.ess||0)>=c&&lv<100){G.ess-=c;G.levels[T[i].n]=lv+1;save();sumUI()}})}
 let lastSk='',lastWp='';
 function hudTick(){const sk=$('sk'),cd=s.skillCd,t=cd>0?Math.ceil(cd)+'s':'Ready';if(t!=lastSk){lastSk=t;$('skc').textContent=t;sk.classList.toggle('rdy',cd<=0)}sk.style.setProperty('--cd',(cd/25*100).toFixed(1)+'%');sk.disabled=cd>0||s.over;
-const done=s.active?s.total-s.queue-s.heroes.length:0,txt=s.over?'The keep has fallen':s.active?'Wave '+s.wave+' · '+done+'/'+s.total+' heroes':'Wave '+s.wave+' · ready';if(txt!=lastWp){lastWp=txt;$('wpt').textContent=txt}$('wpf').style.width=(s.active?done/s.total*100:0)+'%'}
+const done=s.active?s.total-s.queue-s.heroes.length:0,txt=s.over?'The keep has fallen':s.active?'Wave '+s.wave+' · '+done+'/'+s.total+' heroes':'Wave '+s.wave+(s.farm?' · farming':'')+' · ready';if(txt!=lastWp){lastWp=txt;$('wpt').textContent=txt}$('wpf').style.width=(s.active?done/s.total*100:0)+'%'}
 
 
-                                                                                                                                                                                                                                                                   
