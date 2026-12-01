@@ -3,7 +3,8 @@ const lordOpen=id=>!!G.lordsUnlocked[id];
 function fixSave(){if(G.lord&&!LORDS[G.lord])G.lord=null;if(G.lord)G.lordsUnlocked[G.lord]=1;
  for(const d in DIMS)if(!DIMS[d].price)G.dimsUnlocked[d]=1;
  if(!DIMS[G.portal]||!G.dimsUnlocked[G.portal])G.portal='demon';
- for(const k in G.army)if(!T.some(t=>t.id==k))delete G.army[k]}
+ G.mons=G.mons.filter(x=>T.some(t=>t.id==x.id));
+ G.quarters=qLv();let n=0;for(const x of G.mons){x.up=Math.max(1,Math.min(5,x.up|0||1));x.xp=x.xp|0;if(x.reg&&++n>qCap())x.reg=0}}
 /* the 3 offered lords are drawn once and saved, so reloading the page does not re-roll them */
 function lordOffer(){const ids=Object.keys(LORDS);
  if(!Array.isArray(G.offer)||G.offer.length!=Math.min(3,ids.length)||G.offer.some(i=>!LORDS[i])){
