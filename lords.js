@@ -8,14 +8,17 @@
 const LORD_PRICE=50000;
 const LORDS={
   demon:{id:'demon',price:LORD_PRICE,n:'Infernal Warlord',e:'⚔️',dim:'demon',role:'Aggressive Commander',passive:'demon_damage',active:'infernal_command',startingMonsters:[],
-    art:{'sheet':'img-lord-necro.webp','fw':257,'fh':200,'frames':9,'h':90},
+    art:{'sheet':'img-lord-infernal.webp','fw':245,'fh':256,'frames':4,'h':96},
     bg:['img-bg-necro-bones.webp']},
   necropolis:{id:'necropolis',price:LORD_PRICE,n:'Death Monarch',e:'💀',dim:'necropolis',role:'Undead Master',passive:'undead_recruitment',active:'raise_army',startingMonsters:[],
-    art:{'sheet':'img-lord-necro.webp','fw':257,'fh':200,'frames':9,'h':90},
+    art:{'sheet':'img-lord-necropolis.webp','fw':344,'fh':256,'frames':4,'h':96},
     bg:['img-bg-necro-bones.webp']},
-  forest:{id:'forest',price:LORD_PRICE,n:'Verdant Sovereign',e:'🌿',dim:'forest',role:'Nature Keeper',passive:'monster_growth',active:'forest_blessing',startingMonsters:[]},
-  elysium:{id:'elysium',price:LORD_PRICE,n:'Celestial Arbiter',e:'☁️',dim:'elysium',role:'Divine Guardian',passive:'monster_defense',active:'divine_judgment',startingMonsters:[]},
-  frost:{id:'frost',price:LORD_PRICE,n:'Frost King',e:'❄️',dim:'frost',role:'Frost Controller',passive:'frost_mastery',active:'winters_grasp',startingMonsters:[]},
+  forest:{id:'forest',price:LORD_PRICE,n:'Verdant Sovereign',e:'🌿',dim:'forest',role:'Nature Keeper',passive:'monster_growth',active:'forest_blessing',startingMonsters:[],
+    art:{'sheet':'img-lord-forest.webp','fw':205,'fh':256,'frames':4,'h':96}},
+  elysium:{id:'elysium',price:LORD_PRICE,n:'Void King',e:'🌑',dim:'elysium',role:'Divine Guardian',passive:'monster_defense',active:'divine_judgment',startingMonsters:[],
+    art:{'sheet':'img-lord-void.webp','fw':216,'fh':256,'frames':4,'h':96}},
+  frost:{id:'frost',price:LORD_PRICE,n:'Frost King',e:'❄️',dim:'frost',role:'Frost Controller',passive:'frost_mastery',active:'winters_grasp',startingMonsters:[],
+    art:{'sheet':'img-lord-frost.webp','fw':206,'fh':256,'frames':4,'h':96}},
 };
 const mid=id=>T.findIndex(t=>t.id==id);
 /* resolve(): lord + its abilities, in the shape the game code uses */
